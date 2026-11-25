@@ -130,7 +130,15 @@ export const getProductsFromDB = async () => {
   const data = await Promise.all(
     shuffledCategories.map(async (subCategory) => {
       const products = await Product.aggregate([
-        { $match: { subCategory } },
+        {
+          $match: {
+            subCategory,
+            disabled: false,
+            stock: {
+              $in: ["in_stock", "low_stock"],
+            },
+          },
+        },
         { $sample: { size: 8 } },
       ]);
       return {
@@ -334,8 +342,18 @@ export const searchCategory = async (
   limit: number = 15,
 ) => {
   const skip = (page - 1) * limit;
+  const availableStock = ["in_stock", "low_stock", 'out_of_stock'] as const;
 
-  const filter = category === "all" ? {} : { subCategory: category };
+  const filter = 
+    category === "all"
+      ? { 
+        // disabled: false, 
+        stock: { $in: availableStock } }
+      : {
+          subCategory: category,
+          // disabled: false,
+          stock: { $in: availableStock },
+        };
 
   const [products, totalProducts] = await Promise.all([
     Product.find(filter)
