@@ -9,7 +9,6 @@ const getDeliveryLocationDistance = async (
   try {
     const { destination, numberOfProduct } = req.body;
     
-
     if (!destination) {
       return res.status(400).json({
         success: false,
@@ -58,15 +57,19 @@ const getDeliveryLocationDistance = async (
     let deliveryFee;
 
     if (distanceKm <= 5) {
-      deliveryFee = 3000;
+      // deliveryFee = 3000;
+      deliveryFee = 0;
     } else if (distanceKm <= 10) {
-      deliveryFee = 3500;
+      deliveryFee = 0;
+      // deliveryFee = 3500;
     } else if (distanceKm <= 20) {
-      deliveryFee = 6000;
+      deliveryFee = 0;
+      // deliveryFee = 6000;
     } else if (distanceKm <= 30) {
-      deliveryFee = 7500;
+      deliveryFee = 0;
+      // deliveryFee = 7500;
     } else if (distanceKm <= 40) {
-      deliveryFee = 9000;
+      deliveryFee = 0;
     } else {
       deliveryFee = Math.ceil(distanceKm) * numberOfProduct * 20;
     }

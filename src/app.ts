@@ -65,7 +65,6 @@ app.use(morgan("dev"));
 // middleware
 app.use(errorHandler);
 
-
 // app.use("/api/orders", order_route);
 
 app.use("/api/user", auth_route);

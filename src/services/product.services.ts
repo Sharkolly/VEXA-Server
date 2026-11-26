@@ -1,23 +1,6 @@
 import Product from "../models/Product";
 
 export const getProductsFromDB = async () => {
-  //   const categories = [
-  //   "electronics",
-  //   "fashion",
-  //   "beauty-health",
-  //   "home-kitchen",
-  //   "automobile",
-  //   "sports-outdoors",
-  //   "books-education",
-  //   "baby-products",
-  //   "groceries",
-  //   "pet-supplies",
-  //   "industrial-tools",
-  //   "office-supplies",
-  //   "gaming",
-  //   "musical-instruments",
-  //   "arts-crafts"
-  // ]
 
   const allSubCategories = [
     "phones",
@@ -342,7 +325,7 @@ export const searchCategory = async (
   limit: number = 15,
 ) => {
   const skip = (page - 1) * limit;
-  const availableStock = ["in_stock", "low_stock", 'out_of_stock'] as const;
+  const availableStock = ["in_stock", "low_stock"] as const;
 
   const filter = 
     category === "all"

@@ -11,7 +11,7 @@ const initializePayment = async (
 ) => {
   const { user } = req;
   try {
-    const { details} = req.body;
+    const { details } = req.body;
 
     const cart = details.CartedProduct;
     const userDetails = details.deliveryDetails;
@@ -22,9 +22,7 @@ const initializePayment = async (
       });
     }
 
-    
     const productIds = cart.map((item: { _id: string }) => item._id);
-    
 
     const products = await Product.find({
       _id: {
@@ -108,7 +106,6 @@ const initializePayment = async (
     //   if(item.vendor == null || item.vendor == undefined) throw new Error('No vendor in this item')
     //   const vendorId = item.vendor.toString();
 
-
     //   if (!vendorAmounts[vendorId]) {
     //     vendorAmounts[vendorId] = 0;
     //   }
@@ -189,11 +186,10 @@ const initializePayment = async (
         // Multi-vendor split
         // split: {
         //   type: "flat",
-
         //   currency: "NGN",
-
         //   subaccounts,
         // },
+        
       },
 
       {
