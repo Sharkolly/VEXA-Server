@@ -42,6 +42,9 @@ export const ADMINSIGNUPTODB = async ({
   const categories = selectedCategoryAndSubCategory.map(
     (cat: { category: string }) => cat.category,
   );
+
+  const newCategories = [...new Set(categories)];
+
   const subCategories = selectedCategoryAndSubCategory.map(
     (cat: { subCategory: string }) => cat.subCategory,
   );
@@ -53,7 +56,7 @@ export const ADMINSIGNUPTODB = async ({
     lastName,
     phoneNumber,
     businessName: newBusinessName,
-    categories,
+    categories: newCategories,
     subCategories,
     accountNumber,
     bankName: bankName.name,
@@ -76,11 +79,9 @@ const selectedCategoryAndSubCategor = categories
       (t: {category: string, subCategory: string}) => t.category === item.category && t.subCategory === item.subCategory
     )
   );
-console.log(selectedCategoryAndSubCategor)
 
   await Promise.all(
     selectedCategoryAndSubCategor.map(async (item) => {
-      console.log(item); 
       await Category.updateOne(
         {
           slug: item.category,
