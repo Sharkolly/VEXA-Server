@@ -29,8 +29,7 @@ export const verifyReference = async (
 
     const order = await Order.findOne({
       paymentReference: reference,
-    });
-console.log(response.data.data.status)
+    });''
     if (!order) {
       return res
         .status(404)
