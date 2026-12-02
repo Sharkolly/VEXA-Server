@@ -49,7 +49,7 @@ const orderSchema = new Schema(
     paymentStatus: {
       type: String,
 
-      enum: ["pending", "paid", "failed"],
+      enum: ["pending", "paid", "failed", "abandoned"],
 
       default: "pending",
     },
@@ -57,7 +57,7 @@ const orderSchema = new Schema(
     orderStatus: {
       type: String,
 
-      enum: ["pending", "processing", "shipped", "delivered", "cancelled"],
+      enum: ["pending", "processing", "abandoned", "failed",  "shipped", "delivered", "cancelled"],
 
       default: "pending",
     },

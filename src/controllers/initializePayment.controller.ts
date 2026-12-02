@@ -100,41 +100,37 @@ const initializePayment = async (
     // 4. GROUP PRODUCTS BY VENDOR
     // --------------------------------------------------
 
-    const vendorAmounts: Record<string, number> = {};
+const vendorAmounts: Record<string, number> = {};
 
-    // for (const item of orderItems) {
-    //   if(item.vendor == null || item.vendor == undefined) throw new Error('No vendor in this item')
-    //   const vendorId = item.vendor.toString();
+for (const item of orderItems) {
+  if (!item.vendor) {
+    throw new Error("No vendor in this item");
+  }
 
-    //   if (!vendorAmounts[vendorId]) {
-    //     vendorAmounts[vendorId] = 0;
-    //   }
+  const vendorId =
+    typeof item.vendor === "object" && "_id" in item.vendor
+      ? item.vendor._id.toString()
+      : String(item.vendor);
 
-    //   vendorAmounts[vendorId] += item.price * item.quantity;
-    // }
+  if (!vendorAmounts[vendorId]) {
+    vendorAmounts[vendorId] = 0;
+  }
 
-    /*
-      Example:
+  vendorAmounts[vendorId] += item.price * item.quantity;
+}
 
-      Vendor A = ₦500,000
-      Vendor B = ₦100,000
-      Vendor C = ₦50,000
-      Vendor D = ₦50,000
+console.log("Vendor amounts:", vendorAmounts);
 
-      Total = ₦700,000
-    */
+// GET VENDORS
+const vendorIds = Object.keys(vendorAmounts);
 
-    // --------------------------------------------------
-    // 5. GET VENDORS
-    // --------------------------------------------------
+console.log("Vendor IDs:", vendorIds);
 
-    const vendorIds = Object.keys(vendorAmounts);
+const vendors = await Admin.find({
+  _id: { $in: vendorIds },
+});
 
-    const vendors = await Admin.find({
-      _id: {
-        $in: vendorIds,
-      },
-    });
+console.log("Fetched vendors:", vendors);
 
     // --------------------------------------------------
     // 6. CHECK THAT EVERY VENDOR HAS PAYSTACK ACCOUNT
@@ -152,6 +148,7 @@ const initializePayment = async (
     // 7. CREATE PAYSTACK SPLIT DATA
     // --------------------------------------------------
 
+
     const subaccounts = vendors.map((vendor) => {
       const vendorAmount = vendorAmounts[vendor._id.toString()];
 
@@ -164,9 +161,9 @@ const initializePayment = async (
       return {
         subaccount: vendor.paystackSubaccountCode,
 
-        amount: Math.round(vendorGets * 100),
+        share: Math.round(vendorGets * 100),
       };
-    });
+    })
 
     // --------------------------------------------------
     // 8. INITIALIZE PAYSTACK
@@ -184,11 +181,11 @@ const initializePayment = async (
         reference: `FEXA-${order._id}`,
 
         // Multi-vendor split
-        // split: {
-        //   type: "flat",
-        //   currency: "NGN",
-        //   subaccounts,
-        // },
+        split: {
+          type: "flat",
+          currency: "NGN",
+          subaccounts,
+        },
         
       },
 

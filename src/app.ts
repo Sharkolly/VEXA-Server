@@ -10,6 +10,7 @@ import morgan from "morgan";
 import errorHandler from "./middlewares/errorhandler.middleware";
 import auth_route from "./routes/auth.route";
 import admin_route from "./routes/admin.route";
+import payment_route from "./routes/payment.route";
 import product_route from "./routes/product.route";
 // import order_route from "./routes/order.route";
 import logger from "./config/logger";
@@ -67,6 +68,7 @@ app.use(errorHandler);
 
 // app.use("/api/orders", order_route);
 
+app.use("/api/payment", payment_route);
 app.use("/api/user", auth_route);
 app.use("/api/admin", admin_route);
 app.use("/api/products", product_route);
@@ -74,20 +76,7 @@ app.use("/api/products", product_route);
 app.get("/", (req: Request, res: Response) => {
   res.json("Hello World");
 });
-app.post("/payment", async (req: Request, res: Response) => {
-  const { amount, reference, status } = req.body;
-  if (!req.body) console.log("Provide one");
 
-  if (req.body) {
-    const paymentData = await Payment.create({
-      amount,
-      reference,
-      status,
-    });
-  }
-
-  res.status(200).json({ message: status });
-});
 
 const PORT = process.env.PORT || 5001;
 
