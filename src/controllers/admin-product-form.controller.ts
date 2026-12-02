@@ -88,7 +88,6 @@ export const ProductForm = async (
     return res.status(201).json({
       success: true,
       message: "Product created successfully!",
-      // data: createdProduct,
     });
   } catch (error: any) {
     next(error);

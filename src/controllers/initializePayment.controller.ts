@@ -80,9 +80,7 @@ const initializePayment = async (
       });
     }
 
-    // --------------------------------------------------
     // 3. CREATE ORDER
-    // --------------------------------------------------
 
     const order = await Order.create({
       customer: user?._id,
@@ -91,63 +89,51 @@ const initializePayment = async (
 
       total,
 
+      deliveryDetails: userDetails,
+
       paymentStatus: "pending",
 
       orderStatus: "pending",
     });
 
-    // --------------------------------------------------
-    // 4. GROUP PRODUCTS BY VENDOR
-    // --------------------------------------------------
+    //  GROUP PRODUCTS BY VENDOR
 
-const vendorAmounts: Record<string, number> = {};
+    const vendorAmounts: Record<string, number> = {};
 
-for (const item of orderItems) {
-  if (!item.vendor) {
-    throw new Error("No vendor in this item");
-  }
+    for (const item of orderItems) {
+      if (!item.vendor) {
+        throw new Error("No vendor in this item");
+      }
 
-  const vendorId =
-    typeof item.vendor === "object" && "_id" in item.vendor
-      ? item.vendor._id.toString()
-      : String(item.vendor);
+      const vendorId =
+        typeof item.vendor === "object" && "_id" in item.vendor
+          ? item.vendor._id.toString()
+          : String(item.vendor);
 
-  if (!vendorAmounts[vendorId]) {
-    vendorAmounts[vendorId] = 0;
-  }
+      if (!vendorAmounts[vendorId]) {
+        vendorAmounts[vendorId] = 0;
+      }
 
-  vendorAmounts[vendorId] += item.price * item.quantity;
-}
+      vendorAmounts[vendorId] += item.price * item.quantity;
+    }
 
-console.log("Vendor amounts:", vendorAmounts);
+    const vendorIds = Object.keys(vendorAmounts);
 
-// GET VENDORS
-const vendorIds = Object.keys(vendorAmounts);
+    const vendors = await Admin.find({
+      _id: { $in: vendorIds },
+    });
 
-console.log("Vendor IDs:", vendorIds);
+    // CHECK THAT EVERY VENDOR HAS PAYSTACK ACCOUNT
 
-const vendors = await Admin.find({
-  _id: { $in: vendorIds },
-});
+    for (const vendor of vendors) {
+      if (!vendor.paystackSubaccountCode) {
+        return res.status(400).json({
+          message: `${vendor.accountName} has not connected a Paystack account`,
+        });
+      }
+    }
 
-console.log("Fetched vendors:", vendors);
-
-    // --------------------------------------------------
-    // 6. CHECK THAT EVERY VENDOR HAS PAYSTACK ACCOUNT
-    // --------------------------------------------------
-
-    // for (const vendor of vendors) {
-    //   if (!vendor.paystackSubaccountCode) {
-    //     return res.status(400).json({
-    //       message: `${vendor.accountName} has not connected a Paystack account`,
-    //     });
-    //   }
-    // }
-
-    // --------------------------------------------------
-    // 7. CREATE PAYSTACK SPLIT DATA
-    // --------------------------------------------------
-
+    //  CREATE PAYSTACK SPLIT DATA
 
     const subaccounts = vendors.map((vendor) => {
       const vendorAmount = vendorAmounts[vendor._id.toString()];
@@ -163,60 +149,42 @@ console.log("Fetched vendors:", vendors);
 
         share: Math.round(vendorGets * 100),
       };
-    })
+    });
 
-    // --------------------------------------------------
     // 8. INITIALIZE PAYSTACK
-    // --------------------------------------------------
 
     const paystackResponse = await axios.post(
       "https://api.paystack.co/transaction/initialize",
 
       {
         email: userDetails.email,
-
-        // Paystack uses kobo
         amount: Math.round((total + userDetails.deliveryFee) * 100),
+        reference: `FEXA-${(order as any)._id}`,
 
-        reference: `FEXA-${order._id}`,
-
-        // Multi-vendor split
         split: {
           type: "flat",
           currency: "NGN",
           subaccounts,
         },
-        
       },
 
       {
         headers: {
           Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
-
           "Content-Type": "application/json",
         },
       },
     );
 
-    // --------------------------------------------------
-    // 9. SAVE PAYSTACK REFERENCE
-    // --------------------------------------------------
-
+    //  ORDER PAYSTACK REFERENCE
     const reference = paystackResponse.data.data.reference;
-
     order.paymentReference = reference;
-
     await order.save();
 
-    // --------------------------------------------------
-    // 10. SEND PAYMENT URL TO REACT
-    // --------------------------------------------------
-
+    // SEND PAYSTACK PAYMENT URL TO MY FRONTEND
     return res.status(200).json({
       success: true,
-
       authorization_url: paystackResponse.data.data.authorization_url,
-
       reference,
     });
   } catch (error) {

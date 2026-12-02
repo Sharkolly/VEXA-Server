@@ -1,4 +1,4 @@
-import {model, Schema} from "mongoose";
+import { model, Schema } from "mongoose";
 
 const orderSchema = new Schema(
   {
@@ -8,6 +8,37 @@ const orderSchema = new Schema(
       ref: "User",
 
       required: true,
+    },
+
+    deliveryDetails: {
+      address: {
+        type: String,
+        required: true,
+      },
+      state: {
+        type: String,
+        required: true,
+      },
+      city: {
+        type: String,
+        required: true,
+      },
+      fullName: {
+        type: String,
+        required: true,
+      },
+      country: {
+        type: String,
+        // required: true
+      },
+      email: {
+        type: String,
+        required: true,
+      },
+      phone: {
+        type: Number,
+        required: true,
+      },
     },
 
     items: [
@@ -20,8 +51,7 @@ const orderSchema = new Schema(
 
         vendor: {
           type: Schema.Types.ObjectId,
-
-          ref: "Vendor",
+          ref: "Admin",
         },
 
         name: String,
@@ -57,7 +87,15 @@ const orderSchema = new Schema(
     orderStatus: {
       type: String,
 
-      enum: ["pending", "processing", "abandoned", "failed",  "shipped", "delivered", "cancelled"],
+      enum: [
+        "pending",
+        "processing",
+        "abandoned",
+        "failed",
+        "shipped",
+        "delivered",
+        "cancelled",
+      ],
 
       default: "pending",
     },
@@ -66,8 +104,6 @@ const orderSchema = new Schema(
     timestamps: true,
   },
 );
-
-
 
 const Order = model("Order", orderSchema);
 

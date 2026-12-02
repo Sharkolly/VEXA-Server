@@ -9,13 +9,12 @@ export const deleteProduct = async (
   const { productId } = req.params;
 
   try {
-    const deletedProduct = await deleteAdminProduct(productId);
-    console.log(deletedProduct);
+    await deleteAdminProduct(productId);  
     res
       .status(200)
       .json({
         message: "Product deleted successfully",
-        product: deletedProduct,
+        // product: deletedProduct,
       });
   } catch (err) {
     next(err);
