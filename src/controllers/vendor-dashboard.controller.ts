@@ -209,7 +209,8 @@ export async function getVendorDashboard(
       Order.find({ "items.vendor": vendorObjectId })
         .populate("items.product", "name images image")
         .sort({ createdAt: -1 })
-        .lean().limit(6),
+        .lean(),
+      // .limit(6),
       Product.find({ vendor: vendorObjectId })
         .sort({ stock: 1, createdAt: -1 })
         .limit(10)
