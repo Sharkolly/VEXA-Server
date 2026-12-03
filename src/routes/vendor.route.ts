@@ -21,7 +21,8 @@ import {
   getVendorOrders,
 //   updateVendorOrderStatus,
 } from "../controllers/vendorOrder.controller";
-import { updateVendorOrderStatus } from "../controllers/updateVendorOrderStatus.controller";
+import { updateVendorOrderStatus } from "../controllers/updateVendorOrderStatus.controller"; 
+import { getVendorDashboard } from "../controllers/vendor-dashboard.controller";
 // import { sendMail } from "../controllers/sendMail.controller";
 
 const router = Router();
@@ -43,6 +44,14 @@ router.get("/selected-categories", vendor_token_verify, VendorSelectedCategory);
 router.get("/available-subcategories", getAvailableSubCategories);
 
 router.post("/get-user-bank-name", GetUserBankName);
+
+router.get("/dashboard", vendor_token_verify, getVendorDashboard as unknown as RequestHandler);
+
+// router.patch(
+//   "/orders/:orderId/status",
+//   vendor_token_verify,
+//   updateVendorDashboardOrderStatus as unknown as RequestHandler,
+// );
 
 router.get("/orders", vendor_token_verify, getVendorOrders as unknown as RequestHandler);
 
