@@ -51,7 +51,7 @@ const orderSchema = new Schema(
 
         vendor: {
           type: Schema.Types.ObjectId,
-          ref: "Admin",
+          ref: "Vendor",
         },
 
         category: String,
