@@ -1,12 +1,17 @@
 // import crypto from "crypto";
-// import type { Request, Response } from "express";
-// import Order from "../models/Order"; // Adjust path to your Order model
+// import type { Request, Response, NextFunction } from "express";
+// import Order from "../models/Order";
+// import Vendor from "../models/Vendor";
+// import { orderForVendors } from "../templates/order.vendors";
+// import sendEmail from "../helpers/resend.helpers";
+// import { orderConfirmationForCustomer } from "../templates/order.user";
+// import { adminNewOrderEmail } from "../templates/order.admin";
 
 // interface PaystackWebhookPayload {
 //   event: string;
 //   data?: {
 //     reference?: string;
-//     amount?: number; // In minor units (e.g., kobo)
+//     amount?: number;
 //     currency?: string;
 //     paid_at?: string | null;
 //     gateway_response?: string;
@@ -17,7 +22,23 @@
 //   };
 // }
 
-// function verifyPaystackSignature(rawBody: Buffer, signatureHeader: string | undefined, secret: string): boolean {
+// interface VendorItemGroup {
+//   vendorId: string;
+//   products: Array<{
+//     productName: string;
+//     quantity: number;
+//     price: number;
+//   }>;
+//   subtotal: number;
+// }
+
+// const VENDOR_COMMISSION_RATE = 0.1; // 10% example - update to match FEXA's commission rate
+
+// function verifyPaystackSignature(
+//   rawBody: Buffer,
+//   signatureHeader: string | undefined,
+//   secret: string,
+// ): boolean {
 //   if (!signatureHeader || !secret) return false;
 
 //   const computedHash = crypto
@@ -32,15 +53,18 @@
 //   return crypto.timingSafeEqual(sigBuf, hashBuf);
 // }
 
-// export async function handlePaystackWebhook(req: Request, res: Response): Promise<void> {
+// export async function handlePaystackWebhook(
+//   req: Request,
+//   res: Response,
+//   next: NextFunction
+// ): Promise<void> {
 //   const secretKey = process.env.PAYSTACK_SECRET_KEY;
 //   if (!secretKey) {
 //     console.error("PAYSTACK_SECRET_KEY is missing");
-//     res.status(500).json({message:"Server configuration error"});
+//     res.status(500).send("Server configuration error");
 //     return;
 //   }
 
-//   // req.body must be a Buffer via express.raw({ type: 'application/json' })
 //   const rawBody = Buffer.isBuffer(req.body)
 //     ? req.body
 //     : Buffer.from(JSON.stringify(req.body ?? ""), "utf8");
@@ -64,7 +88,6 @@
 //   const reference = data?.reference;
 
 //   if (!reference) {
-//     // Acknowledge events without a transaction reference
 //     res.status(200).send("OK");
 //     return;
 //   }
@@ -73,23 +96,27 @@
 //     const order = await Order.findOne({ paymentReference: reference });
 
 //     if (!order) {
-//       console.warn(`Paystack webhook: no order found for paymentReference=${reference}`);
+//       console.warn(
+//         `Paystack webhook: no order found for paymentReference=${reference}`,
+//       );
 //       res.status(200).send("Order not found");
 //       return;
 //     }
 
 //     switch (event) {
 //       case "charge.success": {
-//         // Idempotency guard: do not downgrade or re-run paid logic
 //         if (order.paymentStatus === "paid") {
 //           res.status(200).send("Already paid");
 //           return;
 //         }
 
 //         const expectedMinorAmount = Math.round(order.total * 100);
-//         if (typeof data?.amount !== "number" || data.amount < expectedMinorAmount) {
+//         if (
+//           typeof data?.amount !== "number" ||
+//           data.amount < expectedMinorAmount
+//         ) {
 //           console.error(
-//             `Amount mismatch for order ${order._id} (ref: ${reference}): expected ${expectedMinorAmount}, got ${data?.amount}`
+//             `Amount mismatch for order ${order._id} (ref: ${reference}): expected ${expectedMinorAmount}, got ${data?.amount}`,
 //           );
 //           order.paymentStatus = "failed";
 //           if (order.orderStatus === "pending") {
@@ -101,13 +128,190 @@
 //         }
 
 //         order.paymentStatus = "paid";
-//         if (order.orderStatus === "pending" || order.orderStatus === "abandoned") {
+//         if (
+//           order.orderStatus === "pending" ||
+//           order.orderStatus === "abandoned"
+//         ) {
 //           order.orderStatus = "processing";
 //         }
 //         await order.save();
 
-//         // Optional: trigger order confirmation email, inventory deduction, or vendor notification here
-//         res.status(200).send("Payment confirmed");
+//         const delivery = (order as any).deliveryDetails ?? {};
+//         const customerEmail = String(delivery.email ?? "").trim();
+//         const createdAtDate = new Date((order as any).createdAt ?? Date.now());
+//         const orderDate = createdAtDate.toLocaleDateString("en-NG");
+//         const orderTime = createdAtDate.toLocaleTimeString("en-NG");
+//         const orderNumber = order.paymentReference ?? reference;
+
+//         // Group order items by vendor ID
+//         const vendorGroups = new Map<string, VendorItemGroup>();
+//         for (const item of order.items as any[]) {
+//           if (!item.vendor) continue;
+//           const vendorId = String(item.vendor);
+//           const price = Number(item.price ?? 0);
+//           const quantity = Number(item.quantity ?? 1);
+//           const lineTotal = price * quantity;
+
+//           const existing = vendorGroups.get(vendorId);
+//           if (existing) {
+//             existing.products.push({
+//               productName: String(item.name ?? "Item"),
+//               quantity,
+//               price,
+//             });
+//             existing.subtotal += lineTotal;
+//           } else {
+//             vendorGroups.set(vendorId, {
+//               vendorId,
+//               products: [
+//                 {
+//                   productName: String(item.name ?? "Item"),
+//                   quantity,
+//                   price,
+//                 },
+//               ],
+//               subtotal: lineTotal,
+//             });
+//           }
+//         }
+
+//         const vendorOrderEmails: Array<{ to: string; html: string }> = [];
+
+//         for (const group of vendorGroups.values()) {
+//           const vendor = await Vendor.findById(group.vendorId).lean();
+//           if (!vendor?.email) {
+//             console.warn(
+//               `Vendor ${group.vendorId} missing or has no email for order ${order._id}`,
+//             );
+//             continue;
+//           }
+
+//           const vendorProductSubtotal = group.subtotal;
+//           const vendorCommission = Math.round(
+//             vendorProductSubtotal * VENDOR_COMMISSION_RATE,
+//           );
+//           const vendorPayout = vendorProductSubtotal - vendorCommission;
+
+//           const vendorOrderEmailHtml = orderForVendors({
+//             vendorName: String(vendor.businessName ?? "Vendor"),
+//             orderNumber,
+//             orderDate,
+//             orderTime,
+//             products: group.products,
+//             vendorProductSubtotal,
+//             vendorCommission,
+//             vendorPayout,
+//             customerName: String(delivery.fullName ?? "Customer"),
+//             customerEmail,
+//             customerPhone: String(delivery.phone ?? ""),
+//             deliveryAddress: String(delivery.address ?? ""),
+//             deliveryState: String(delivery.state ?? ""),
+//             deliveryCity: String(delivery.city ?? ""),
+//             paymentStatus: "Paid",
+//             paymentReference: orderNumber,
+//             deliveryFee: 0,
+//             vendorDashboardUrl: "https://vexa-vendor.vercel.app/vendor/orders",
+//           });
+
+//           vendorOrderEmails.push({
+//             to: String(vendor.email),
+//             html: vendorOrderEmailHtml,
+//           });
+//         }
+
+//         const mappedProducts = (order.items as any[]).map((item) => ({
+//           productName: String(item.name ?? "Item"),
+//           quantity: Number(item.quantity ?? 1),
+//           price: Number(item.price ?? 0),
+//         }));
+
+//         const customerEmailHtml = orderConfirmationForCustomer({
+//           customerName: String(delivery.fullName ?? "Customer"),
+//           customerEmail,
+//           orderNumber,
+//           orderDate,
+//           orderTime,
+//           products: mappedProducts,
+//           subtotal: order.total,
+//           deliveryFee: 0,
+//           total: order.total,
+//           deliveryAddress: String(delivery.address ?? ""),
+//           deliveryCity: String(delivery.city ?? ""),
+//           deliveryState: String(delivery.state ?? ""),
+//           deliveryInstructions: String(delivery.instructions ?? ""),
+//           paymentStatus: order.paymentStatus,
+//           paymentReference: orderNumber,
+//           supportWhatsAppNumber: "2347035439642",
+//           websiteUrl: "https://vexa-shop.vercel.app",
+//           orderTrackingUrl: "https://vexa-shop.vercel.app/orders",
+//         });
+
+//         const adminEmailHtml = adminNewOrderEmail({
+//           orderNumber,
+//           orderDate,
+//           orderTime,
+//           customerName: String(delivery.fullName ?? "Customer"),
+//           customerEmail,
+//           customerPhone: String(delivery.phone ?? ""),
+//           products: mappedProducts,
+//           subtotal: order.total,
+//           deliveryFee: 0,
+//           total: order.total,
+//           deliveryAddress: String(delivery.address ?? ""),
+//           deliveryCity: String(delivery.city ?? ""),
+//           deliveryState: String(delivery.state ?? ""),
+//           deliveryInstructions: String(delivery.instructions ?? ""),
+//           paymentStatus: "Paid",
+//           paymentReference: orderNumber,
+//           adminDashboardUrl: "https://vexa-admin.vercel.app/admin/orders",
+//           websiteUrl: "https://vexa-shop.vercel.app",
+//         });
+
+//         const emailTasks: Array<Promise<unknown>> = [
+//           ...vendorOrderEmails.map(({ to, html }) =>
+//             sendEmail({
+//               to,
+//               subject: `New Order Received! 🎉 Order #${orderNumber} – FEXA`,
+//               getHTML: html,
+//             }),
+//           ),
+//           sendEmail({
+//             to: "fexastore@gmail.com",
+//             subject: `🔔 New FEXA Order - ${orderNumber}`,
+//             getHTML: adminEmailHtml,
+//           }),
+//         ];
+
+//         if (customerEmail) {
+//           const recipientCustomerEmail =
+//             customerEmail === "sharkollymofeoluwa@gmail.com"
+//               ? "mofeoluwaadesanya@gmail.com"
+//               : customerEmail;
+
+//           emailTasks.push(
+//             sendEmail({
+//               to: recipientCustomerEmail,
+//               subject: `Order Confirmation - ${orderNumber}`,
+//               getHTML: customerEmailHtml,
+//             }),
+//           );
+//         } else {
+//           console.warn(
+//             `Customer email missing on order ${order._id}; skipped customer email`,
+//           );
+//         }
+
+//         const results = await Promise.allSettled(emailTasks);
+//         results.forEach((result, idx) => {
+//           if (result.status === "rejected") {
+//             console.error(
+//               `Failed sending post-payment email #${idx} for order ${order._id}:`,
+//               result.reason,
+//             );
+//           }
+//         });
+
+//         res.status(200).send("Payment confirmed and emails processed");
 //         return;
 //       }
 
@@ -123,8 +327,6 @@
 //         return;
 //       }
 
-//       // Paystack sends payment_session.pending / abandoned or transaction events depending on flow;
-//       // handle explicit abandoned status if your integration emits it
 //       case "payment_request.pending":
 //       case "charge.abandoned": {
 //         if (order.paymentStatus === "pending") {
@@ -144,14 +346,13 @@
 //       }
 //     }
 //   } catch (error) {
-//     console.error("Paystack webhook error:", error);
-//     // Returning 500 prompts Paystack to retry transient DB failures
-//     res.status(500).send("Webhook processing error");
+//     next(error)
 //   }
 // }
 
+
 import crypto from "crypto";
-import type { Request, Response } from "express";
+import type { Request, Response, NextFunction } from "express";
 import Order from "../models/Order";
 import Vendor from "../models/Vendor";
 import { orderForVendors } from "../templates/order.vendors";
@@ -163,7 +364,9 @@ interface PaystackWebhookPayload {
   event: string;
   data?: {
     reference?: string;
+    transaction_reference?: string;
     amount?: number;
+    refund_amount?: number;
     currency?: string;
     paid_at?: string | null;
     gateway_response?: string;
@@ -208,6 +411,7 @@ function verifyPaystackSignature(
 export async function handlePaystackWebhook(
   req: Request,
   res: Response,
+  next: NextFunction,
 ): Promise<void> {
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
   if (!secretKey) {
@@ -237,18 +441,22 @@ export async function handlePaystackWebhook(
   const event = payload.event;
   const data = payload.data;
   const reference = data?.reference;
+  const lookupReference =
+    (typeof data?.transaction_reference === "string" &&
+      data.transaction_reference) ||
+    reference;
 
-  if (!reference) {
+  if (!lookupReference) {
     res.status(200).send("OK");
     return;
   }
 
   try {
-    const order = await Order.findOne({ paymentReference: reference });
+    const order = await Order.findOne({ paymentReference: lookupReference });
 
     if (!order) {
       console.warn(
-        `Paystack webhook: no order found for paymentReference=${reference}`,
+        `Paystack webhook: no order found for paymentReference=${lookupReference}`,
       );
       res.status(200).send("Order not found");
       return;
@@ -267,7 +475,7 @@ export async function handlePaystackWebhook(
           data.amount < expectedMinorAmount
         ) {
           console.error(
-            `Amount mismatch for order ${order._id} (ref: ${reference}): expected ${expectedMinorAmount}, got ${data?.amount}`,
+            `Amount mismatch for order ${order._id} (ref: ${lookupReference}): expected ${expectedMinorAmount}, got ${data?.amount}`,
           );
           order.paymentStatus = "failed";
           if (order.orderStatus === "pending") {
@@ -292,7 +500,7 @@ export async function handlePaystackWebhook(
         const createdAtDate = new Date((order as any).createdAt ?? Date.now());
         const orderDate = createdAtDate.toLocaleDateString("en-NG");
         const orderTime = createdAtDate.toLocaleTimeString("en-NG");
-        const orderNumber = order.paymentReference ?? reference;
+        const orderNumber = order.paymentReference ?? lookupReference;
 
         // Group order items by vendor ID
         const vendorGroups = new Map<string, VendorItemGroup>();
@@ -491,13 +699,32 @@ export async function handlePaystackWebhook(
         return;
       }
 
+      case "refund.processed": {
+        (order as any).paymentStatus = "refunded";
+        if (order.orderStatus !== "delivered") {
+          order.orderStatus = "cancelled";
+        }
+        await order.save();
+        res.status(200).send("Refund processed");
+        return;
+      }
+
+      case "refund.pending":
+      case "refund.needs-attention":
+      case "refund.failed": {
+        console.warn(
+          `Paystack refund event "${event}" for order ${order._id} (ref: ${lookupReference}, refundRef: ${reference ?? "n/a"})`,
+        );
+        res.status(200).send(`Refund event ${event} recorded`);
+        return;
+      }
+
       default: {
         res.status(200).send("Ignored event");
         return;
       }
     }
   } catch (error) {
-    console.error("Paystack webhook error:", error);
-    res.status(500).send("Webhook processing error");
+    next(error);
   }
 }

@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, RequestHandler } from "express";
 import { token_verify } from "../middlewares/token_verify.middleware";
 import { getAllProducts } from "../controllers/allproduct.controller";
 import { getAllPro } from "../controllers/allProducts.controller";
@@ -8,11 +8,12 @@ import { Category } from "../controllers/getCategory";
 import { RelatedCategory } from "../controllers/getRelatedCategory";
 import initializePayment from "../controllers/initializePayment.controller";
 import getDeliveryLocationDistance from "../controllers/locationDistance.controller";
-import { paystackWebhook } from "../controllers/PaystackWebHook";
 import express from "express";
 import { AllCategory } from "../controllers/allCategory.controler";
+import { getSuccessfulOrderHistory } from "../controllers/userSuccessfulOrderHistory.controller";
+import { getSuccessfulOrderById } from "../controllers/userOrderByID.controller";
 
-const router = Router();
+const router = Router(); 
 
 router.get("/", getAllProducts);
 
@@ -28,16 +29,20 @@ router.get("/:category/:subCategory/:slug/:id", getProduct);
 
 router.get("/all-category", AllCategory);
 
+router.get(
+  "/order/successful",
+  token_verify, 
+  getSuccessfulOrderHistory as unknown as RequestHandler,
+);
+
+router.get(
+  "/order/successful/:orderId",
+  token_verify,
+  getSuccessfulOrderById as unknown as RequestHandler,
+);
+
 router.post("/get-distance", token_verify, getDeliveryLocationDistance);
 
 router.post("/initialize-payment", token_verify, initializePayment);
-
-router.post(
-  "/webhook",
-  express.raw({
-    type: "application/json",
-  }),
-  paystackWebhook,
-);
 
 export default router;

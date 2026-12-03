@@ -1,4 +1,4 @@
-import { Request, Response, Router } from "express";
+import { Request, Response, RequestHandler, Router } from "express";
 import { VendorSignup } from "../controllers/vendor.signup.controller";
 import { VendorLogin } from "../controllers/vendor.login.controller";
 import getVendor from "../controllers/vendor-verify-token.controller";
@@ -17,8 +17,12 @@ import { GetUserBankName } from "../controllers/getUserBankName.controller";
 import { getAvailableSubCategories } from "../controllers/getRemainingCategories.controller";
 import { updateStockStatus } from "../controllers/vendor-updateStockStatus.controller";
 import { VendorSelectedCategory } from "../controllers/getVendorSelectedCategories.controller";
+import {
+  getVendorOrders,
+//   updateVendorOrderStatus,
+} from "../controllers/vendorOrder.controller";
+import { updateVendorOrderStatus } from "../controllers/updateVendorOrderStatus.controller";
 // import { sendMail } from "../controllers/sendMail.controller";
-
 
 const router = Router();
 
@@ -30,24 +34,30 @@ router.get("/", vendor_token_verify, vendor);
 // router.post("/product", productMediaFields, AddProduct);
 router.get("/products", vendor_token_verify, getVendorProduct);
 
-router.get('/vendor/:vendorId/:businessName', VendorProduct); 
+router.get("/vendor/:vendorId/:businessName", VendorProduct);
 
-router.get('/get-all-banks', AllBanks);
+router.get("/get-all-banks", AllBanks);
 
-router.get('/selected-categories',  vendor_token_verify, VendorSelectedCategory);
+router.get("/selected-categories", vendor_token_verify, VendorSelectedCategory);
 
-router.get('/available-subcategories', getAvailableSubCategories);
+router.get("/available-subcategories", getAvailableSubCategories);
 
-router.post('/get-user-bank-name', GetUserBankName)
+router.post("/get-user-bank-name", GetUserBankName);
 
+router.get("/orders", vendor_token_verify, getVendorOrders as unknown as RequestHandler);
 
+router.patch("/orders/:orderId/status", vendor_token_verify, updateVendorOrderStatus as unknown as RequestHandler);
 
 router.post("/product", vendor_token_verify, processMediaUpload, ProductForm);
 
-router.delete('/delete/:productId', vendor_token_verify, deleteProduct);
+router.delete("/delete/:productId", vendor_token_verify, deleteProduct);
 
-router.get('/product/:vendorId/:productId',vendor_token_verify, getSingleProduct); 
+router.get(
+  "/product/:vendorId/:productId",
+  vendor_token_verify,
+  getSingleProduct,
+);
 
-router.patch('/product/:id/stock',vendor_token_verify, updateStockStatus) 
+router.patch("/product/:id/stock", vendor_token_verify, updateStockStatus);
 
 export default router;
