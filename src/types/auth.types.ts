@@ -4,7 +4,7 @@ export type USERSIGNUPTODBTYPE = {
   firstName: string;
   lastName: string;
 };
-export type ADMINSIGNUPTODBTYPE = {
+export type VENDORSIGNUPTODBTYPE = {
   hashedPassword: string;
   email: string;
   firstName: string;
@@ -30,6 +30,6 @@ subaccount_code: string
 export type RETURNTYPE_USERSIGNUPTODBTYPE = Promise<{
   userIdToString: string;
 }>;
-export type RETURNTYPE_ADMINSIGNUPTODBTYPE = Promise<{
-  adminIdToString: string;
+export type RETURNTYPE_VENDORSIGNUPTODBTYPE = Promise<{
+  vendorIdToString: string;
 }>;

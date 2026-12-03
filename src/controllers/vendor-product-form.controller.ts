@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import { createProduct } from "../services/admin.service";
+import { createProduct } from "../services/vendor.service";
 import slugify from "slugify";
 import Product from "../models/Product";
 
@@ -8,11 +8,11 @@ export const ProductForm = async (
   res: Response,
   next: NextFunction,
 ) => {
-  const admin = req.admin as { _id: string } | undefined;
+  const vendor = req.vendor as { _id: string } | undefined;
 
-  const vendor = admin?._id;
+  const vendorId = vendor?._id;
 
-  if (!vendor) throw new Error("Please Login to publish your product");
+  if (!vendorId) throw new Error("Please Login to publish your product");
   try {
     const {
       name,
@@ -30,7 +30,7 @@ export const ProductForm = async (
       condition,
       size,
       stock,
-    } = req.body;    
+    } = req.body;
 
     if (
       !name ||

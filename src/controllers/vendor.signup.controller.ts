@@ -1,13 +1,13 @@
 import { Request, Response, NextFunction } from "express";
 import bcrypt from "bcrypt";
 import slugify from "slugify";
-import { ADMINSIGNUPTODB } from "../services/auth.services";
-import Admin from "../models/Admin";
+import { VENDORSIGNUPTODB } from "../services/auth.services";
+import Vendor from "../models/Vendor";
 import axios from "axios";
 import sendEmail from "../helpers/resend.helpers";
 import { welcomeEmailForVendorsTemplate } from "../templates/welcomeEmailVendors";
 
-export const AdminSignup = async (
+export const VendorSignup = async (
   req: Request,
   res: Response,
   next: NextFunction,
@@ -92,14 +92,19 @@ export const AdminSignup = async (
   };
 
   try {
-    const AdminExists = await Admin.findOne({ email });
-    if (AdminExists)
+    const VendorExists = await Vendor.findOne({ email });
+    if (VendorExists)
       return res.status(401).json({ message: "Email Exists", success: false });
 
     const formattedPhone = Number(normalizePhone(phoneNumber));
 
-    const AdminNumberExists = await Admin.findOne({
+    const VendorNumberExists = await Vendor.findOne({
       phoneNumber: formattedPhone,
+    });
+    const VendorAccountNumberExists = await Vendor.findOne({
+      accountNumber,
+      bankCode: bankName.code,
+      bankName: bankName.name,
     });
 
     const newBusinessName = slugify(req.body.businessName, {
@@ -107,10 +112,15 @@ export const AdminSignup = async (
       strict: true,
     });
 
-    if (AdminNumberExists)
+    if (VendorNumberExists)
       return res
         .status(401)
         .json({ message: "Phone Number Exists", success: false });
+        
+    if (VendorAccountNumberExists)
+      return res
+        .status(401)
+        .json({ message: "Account Number Exists", success: false });
 
     const { data } = await axios.post(
       "https://api.paystack.co/subaccount",
@@ -135,7 +145,7 @@ export const AdminSignup = async (
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    await ADMINSIGNUPTODB({
+    await VENDORSIGNUPTODB({
       hashedPassword,
       email,
       firstName,

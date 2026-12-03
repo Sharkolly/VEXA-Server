@@ -4,12 +4,12 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 declare global {
   namespace Express {
     interface Request {
-      admin?: JwtPayload | { _id: string };
+      vendor?: JwtPayload | { _id: string };
     }
   }
 }
 
-export const admin_token_verify = (
+export const vendor_token_verify = (
   req: Request,
   res: Response,
   next: NextFunction,
@@ -32,7 +32,7 @@ export const admin_token_verify = (
           return res.status(500).json({ message: "Token verification failed" });
         }
       }
-      req.admin = decoded;
+      req.vendor = decoded;
       next();
     },
   );

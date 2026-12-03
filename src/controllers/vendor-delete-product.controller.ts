@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { deleteAdminProduct } from "../services/admin.service";
+import { deleteVendorProduct } from "../services/vendor.service";
 
 export const deleteProduct = async (
   req: Request,
@@ -9,13 +9,11 @@ export const deleteProduct = async (
   const { productId } = req.params;
 
   try {
-    await deleteAdminProduct(productId);  
-    res
-      .status(200)
-      .json({
-        message: "Product deleted successfully",
-        // product: deletedProduct,
-      });
+    await deleteVendorProduct(productId);
+    res.status(200).json({
+      message: "Product deleted successfully",
+      // product: deletedProduct,
+    });
   } catch (err) {
     next(err);
   }

@@ -1,5 +1,5 @@
 import Product from "../models/Product";
-import Admin from "../models/Admin";
+import Vendor from "../models/Vendor";
 import type { ProductType } from "../types/product.types";
 import Category from "../models/Category";
 
@@ -62,7 +62,7 @@ export const fetchProductByVendorAndDetails = async (
   businessName: string,
 ) => {
   try {
-    const vendor = await Admin.findOne({ _id: vendorId, businessName }).select(
+    const vendor = await Vendor.findOne({ _id: vendorId, businessName }).select(
       "accountName email phoneNumber profileImage businessName category createdAt businessDescription",
     );
 
@@ -74,7 +74,7 @@ export const fetchProductByVendorAndDetails = async (
   }
 };
 
-export const deleteAdminProduct = async (id: string) => {
+export const deleteVendorProduct = async (id: string) => {
   const deletedProduct = await Product.findByIdAndDelete(id);
   if (!deletedProduct) {
     throw new Error("Product not found");
@@ -123,7 +123,9 @@ export const updateStock = async (
 };
 
 export const fetchSelectedCategories = async (vendor: string) => {
-  const vendorCategoriesAndSubCategories = await Admin.findById(vendor).select("categories subCategories");
+  const vendorCategoriesAndSubCategories = await Vendor.findById(vendor).select(
+    "categories subCategories",
+  );
 
-  return  vendorCategoriesAndSubCategories;
+  return vendorCategoriesAndSubCategories;
 };

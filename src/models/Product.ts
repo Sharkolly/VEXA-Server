@@ -108,7 +108,7 @@ const productSchema = new Schema(
     // },
     vendor: {
       type: Schema.Types.ObjectId,
-      ref: "Admin",
+      ref: "Vendor",
     },
     deviceSpecifications: {
       type: deviceSpecificationsSchema,

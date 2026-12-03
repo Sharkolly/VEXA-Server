@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
-import { fetchProductByVendor } from "../services/admin.service";
+import { fetchProductByVendor } from "../services/vendor.service";
 
-export const getAdminProduct = async (
+export const getVendorProduct = async (
   req: Request,
   res: Response,
   next: NextFunction,
@@ -13,15 +13,14 @@ export const getAdminProduct = async (
     const page = Math.max(Number(req.query.page) || 1, 1);
     const limit = Math.min(Number(req.query.limit) || 4, 50);
 
-    const admin = req.admin as { _id: string } | undefined;
+    const vendor = req.vendor as { _id: string } | undefined;
 
-    const vendor = admin?._id;
+    const vendorId = vendor?._id; 
 
-    if (!vendor) throw new Error("Please Login to view your product(s)");
-
+    if (!vendorId) throw new Error("Please Login to view your product(s)");
 
     const { products, totalPages, totalProducts } = await fetchProductByVendor(
-      vendor,
+      vendorId,
       product as string,
       page,
       limit,
@@ -42,9 +41,7 @@ export const getAdminProduct = async (
       hasPreviousPage: page > 1,
     });
 
-    // res.status(200).json({ status: true, data: product });
   } catch (error) {
-    console.error("Error fetching product:", error);
-    res.status(500).json({ message: "Internal server error" });
+    next(error)
   }
 };

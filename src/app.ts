@@ -9,7 +9,7 @@ import morgan from "morgan";
 
 import errorHandler from "./middlewares/errorhandler.middleware";
 import auth_route from "./routes/auth.route";
-import admin_route from "./routes/admin.route";
+import vendor_route from "./routes/vendor.route";
 import payment_route from "./routes/payment.route";
 import product_route from "./routes/product.route";
 // import order_route from "./routes/order.route";
@@ -18,6 +18,7 @@ import connectToMongoDB from "./config/mongodb.config";
 import Payment from "./models/Payment";
 
 import path from "path";
+import { handlePaystackWebhook } from "./controllers/PaystackWebhook.controller";
 // import { initSocket } from "./helpers/socket";
 
 dotenv.config();
@@ -44,6 +45,7 @@ app.use(
   }),
 );
 
+
 // app.use(
 //   "/api/products/webhook",
 //   express.raw({
@@ -60,6 +62,12 @@ app.use(
 //   })
 // );
 
+app.post(
+  "/api/webhooks/paystack",
+  express.raw({ type: "application/json" }),
+  handlePaystackWebhook
+);
+
 app.use(bodyParser.json());
 app.use(morgan("dev"));
 
@@ -70,7 +78,7 @@ app.use(errorHandler);
 
 app.use("/api/payment", payment_route);
 app.use("/api/user", auth_route);
-app.use("/api/admin", admin_route);
+app.use("/api/vendor", vendor_route);
 app.use("/api/products", product_route);
 
 app.get("/", (req: Request, res: Response) => {

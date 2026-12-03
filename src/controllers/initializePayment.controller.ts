@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import Product from "../models/Product";
 import axios from "axios";
 import Order from "../models/Order";
-import Admin from "../models/Admin";
+import Vendor from "../models/Vendor";
 
 const initializePayment = async (
   req: Request,
@@ -77,6 +77,8 @@ const initializePayment = async (
         price: product.price,
 
         quantity,
+        category: product.category,
+        subCategory: product.subCategory,
       });
     }
 
@@ -119,7 +121,7 @@ const initializePayment = async (
 
     const vendorIds = Object.keys(vendorAmounts);
 
-    const vendors = await Admin.find({
+    const vendors = await Vendor.find({
       _id: { $in: vendorIds },
     });
 

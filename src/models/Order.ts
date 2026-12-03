@@ -54,6 +54,9 @@ const orderSchema = new Schema(
           ref: "Admin",
         },
 
+        category: String,
+        subCategory: String,
+
         name: String,
 
         price: Number,

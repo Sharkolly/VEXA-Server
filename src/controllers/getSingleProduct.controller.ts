@@ -1,20 +1,20 @@
 import { Response, Request, NextFunction } from "express";
-import { getVendorSingleProduct } from "../services/admin.service";
+import { getVendorSingleProduct } from "../services/vendor.service";
 
 export const getSingleProduct = async (
   req: Request,
   res: Response,
   next: NextFunction,
 ) => {
-  const admin = req.admin as { _id: string } | undefined;
+  const vendor = req.vendor as { _id: string } | undefined;
 
   const { vendorId, productId } = req.params;
 
-  const vendor = admin?._id;
+  const vendorID = vendor?._id;
 
-  if (!vendor) throw new Error("Please Login to publish your product");
+  if (!vendorID) throw new Error("Please Login to publish your product");
 
-  if (vendor != vendorId) {
+  if (vendorID != vendorId) {
     res
       .status(403)
       .json({ status: false, message: "This is not your product" });
@@ -24,12 +24,10 @@ export const getSingleProduct = async (
     const product = await getVendorSingleProduct(vendorId, productId);
 
     if (!product)
-      res
-        .status(201)
-        .json({
-          status: true,
-          message: "This product does not exist or it has been deleted",
-        });
+      res.status(201).json({
+        status: true,
+        message: "This product does not exist or it has been deleted",
+      });
     return res.status(200).json({ status: "true", data: product });
   } catch (err) {
     next(err);

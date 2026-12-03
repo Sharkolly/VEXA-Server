@@ -1,9 +1,9 @@
-import Admin from "../models/Admin";
+import Vendor from "../models/Vendor";
 import Category from "../models/Category";
 import Person from "../models/User";
 import {
-  ADMINSIGNUPTODBTYPE,
-  RETURNTYPE_ADMINSIGNUPTODBTYPE,
+  VENDORSIGNUPTODBTYPE,
+  RETURNTYPE_VENDORSIGNUPTODBTYPE,
   RETURNTYPE_USERSIGNUPTODBTYPE,
   USERSIGNUPTODBTYPE,
 } from "../types/auth.types.js";
@@ -25,7 +25,7 @@ export const USERSIGNUPTODB = async ({
   const userIdToString = await user._id.toString();
   return { userIdToString };
 };
-export const ADMINSIGNUPTODB = async ({
+export const VENDORSIGNUPTODB = async ({
   hashedPassword,
   email,
   firstName,
@@ -38,7 +38,7 @@ export const ADMINSIGNUPTODB = async ({
   accountName,
   businessDescription,
   subaccount_code,
-}: ADMINSIGNUPTODBTYPE): Promise<RETURNTYPE_ADMINSIGNUPTODBTYPE> => {
+}: VENDORSIGNUPTODBTYPE): Promise<RETURNTYPE_VENDORSIGNUPTODBTYPE> => {
   const categories = selectedCategoryAndSubCategory.map(
     (cat: { category: string }) => cat.category,
   );
@@ -49,7 +49,7 @@ export const ADMINSIGNUPTODB = async ({
     (cat: { subCategory: string }) => cat.subCategory,
   );
 
-  const saveToDatabase = await new Admin({
+  const saveToDatabase = await new Vendor({
     email: email.toLowerCase(),
     password: hashedPassword,
     firstName,
@@ -66,19 +66,26 @@ export const ADMINSIGNUPTODB = async ({
     paystackSubaccountCode: subaccount_code,
   });
 
-  const admin = await saveToDatabase.save();
-  const adminIdToString = await admin._id.toString();
+  const vendor = await saveToDatabase.save();
+  const vendorIdToString = await vendor._id.toString();
 
-const selectedCategoryAndSubCategor = categories
-  .map((cat: string, index: number) => ({
-    category: cat,
-    subCategory: subCategories[index]
-  }))
-  .filter((item: {category: string, subCategory: string}, index: number, self: any) => 
-    index === self.findIndex(
-      (t: {category: string, subCategory: string}) => t.category === item.category && t.subCategory === item.subCategory
-    )
-  );
+  const selectedCategoryAndSubCategor = categories
+    .map((cat: string, index: number) => ({
+      category: cat,
+      subCategory: subCategories[index],
+    }))
+    .filter(
+      (
+        item: { category: string; subCategory: string },
+        index: number,
+        self: any,
+      ) =>
+        index ===
+        self.findIndex(
+          (t: { category: string; subCategory: string }) =>
+            t.category === item.category && t.subCategory === item.subCategory,
+        ),
+    );
 
   await Promise.all(
     selectedCategoryAndSubCategor.map(async (item) => {
@@ -89,30 +96,31 @@ const selectedCategoryAndSubCategor = categories
         },
         {
           $set: {
-            "subCategories.$.vendor": admin._id,
+            "subCategories.$.vendor": vendor._id,
           },
         },
       );
     }),
   );
 
-  return { adminIdToString };
+  return { vendorIdToString };
 };
 
 export const checkUserExists = async (email: string) => {
   const checkIfUserExist = await Person.findOne({ email: email.toLowerCase() });
   return checkIfUserExist;
 };
-export const checkAdminExists = async (email: string) => {
-  const checkIfAdminExist = await Admin.findOne({ email: email.toLowerCase() });
-  return checkIfAdminExist;
+export const checkVendorExists = async (email: string) => {
+  const checkIfVendorExist = await Vendor.findOne({ email: email.toLowerCase() });
+  return checkIfVendorExist;
 };
 
 export const get_user_details = async (userId: string) => {
   const user = await Person.findById(userId).select("-password");
   return user;
 };
-export const get_admin_details = async (userId: string) => {
-  const user = await Admin.findById(userId).select("-password");
+export const get_vendor_details = async (userId: string) => {
+  const user = await Vendor.findById(userId).select("-password");
   return user;
 };
+

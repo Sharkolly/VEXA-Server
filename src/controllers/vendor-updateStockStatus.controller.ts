@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { updateStock } from "../services/admin.service";
+import { updateStock } from "../services/vendor.service";
 
 export const updateStockStatus = async (
   req: Request,
@@ -7,15 +7,15 @@ export const updateStockStatus = async (
   next: NextFunction,
 ) => {
   try {
-    const admin = req.admin as { _id: string } | undefined;
+    const vendor = req.vendor as { _id: string } | undefined;
 
     const { id } = req.params;
 
     const { stock } = req.body;
 
-    const vendor = admin?._id;
+    const vendorId = vendor?._id;
 
-    if (!vendor)
+    if (!vendorId)
       throw new Error("Please Login to update your product stock status");
 
     await updateStock(id, stock);

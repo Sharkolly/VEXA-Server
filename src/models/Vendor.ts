@@ -1,6 +1,6 @@
 import { Schema, model } from "mongoose";
 
-const ADMINDETAILS = new Schema(
+const VENDORDETAILS = new Schema(
   {
     firstName: {
       type: String,
@@ -47,7 +47,7 @@ const ADMINDETAILS = new Schema(
       type: String,
       required: [true, "Please provide a bank code"],
     },
-   
+
     subCategories: {
       type: [String],
       required: true,
@@ -86,6 +86,6 @@ const ADMINDETAILS = new Schema(
   { timestamps: true },
 );
 
-const Admin = model("Admin", ADMINDETAILS);
+const Vendor = model("Vendor", VENDORDETAILS);
 
-export default Admin;
+export default Vendor;

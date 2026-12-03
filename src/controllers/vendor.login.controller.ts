@@ -2,9 +2,9 @@ import { NextFunction, Request, Response } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import logger from "../config/logger";
-import { checkAdminExists } from "../services/auth.services";
+import { checkVendorExists } from "../services/auth.services";
 
-export const AdminLogin = async (
+export const VendorLogin = async (
   req: Request,
   res: Response,
   next: NextFunction,
@@ -16,7 +16,7 @@ export const AdminLogin = async (
       .status(403)
       .json({ success: false, message: "Please fill the forms" });
   try {
-    const user = await checkAdminExists(email);
+    const user = await checkVendorExists(email);
     if (!user) {
       return res.status(403).json({
         message: "Email is not registered. Please Sign Up.",
