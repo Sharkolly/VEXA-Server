@@ -227,29 +227,29 @@ export const verifyReference = async (
 
       await order.save();
 
-      await Promise.all([
-        ...vendorOrderEmails.map(({ to, html }) =>
-          sendEmail({
-            to,
-            subject: `New Order Received! 🎉 Order #${order.paymentReference ?? reference} – FEXA`,
-            getHTML: html,
-          }),
-        ),
-        sendEmail({
-          to:
-            customerEmail === "sharkollymofeoluwa@gmail.com"
-              ? "mofeoluwaadesanya@gmail.com"
-              : customerEmail,
-          subject: `Order Confirmation - ${order.paymentReference ?? reference}`,
-          getHTML: customerEmailHtml,
-        }),
+      // await Promise.all([
+      //   ...vendorOrderEmails.map(({ to, html }) =>
+      //     sendEmail({
+      //       to,
+      //       subject: `New Order Received! 🎉 Order #${order.paymentReference ?? reference} – FEXA`,
+      //       getHTML: html,
+      //     }),
+      //   ),
+      //   sendEmail({
+      //     to:
+      //       customerEmail === "sharkollymofeoluwa@gmail.com"
+      //         ? "mofeoluwaadesanya@gmail.com"
+      //         : customerEmail,
+      //     subject: `Order Confirmation - ${order.paymentReference ?? reference}`,
+      //     getHTML: customerEmailHtml,
+      //   }),
 
-        sendEmail({
-          to: "fexastore@gmail.com",
-          subject: `🔔 New FEXA Order - ${order.paymentReference ?? reference}`,
-          getHTML: adminEmailHtml,
-        }),
-      ]);
+      //   sendEmail({
+      //     to: "fexastore@gmail.com",
+      //     subject: `🔔 New FEXA Order - ${order.paymentReference ?? reference}`,
+      //     getHTML: adminEmailHtml,
+      //   }),
+      // ]);
     } else if (
       response.data.data.status == "pending" ||
       response.data.data.status == "processing" ||
