@@ -74,8 +74,6 @@ app.use(morgan("dev"));
 // middleware
 app.use(errorHandler);
 
-// app.use("/api/orders", order_route);
-
 app.use("/api/payment", payment_route);
 app.use("/api/user", auth_route);
 app.use("/api/vendor", vendor_route);
@@ -84,7 +82,6 @@ app.use("/api/products", product_route);
 app.get("/", (req: Request, res: Response) => {
   res.json("Hello World");
 });
-
 
 const PORT = process.env.PORT || 5001;
 

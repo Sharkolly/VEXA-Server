@@ -35,7 +35,7 @@ router.get("/", vendor_token_verify, vendor);
 // router.post("/product", productMediaFields, AddProduct);
 router.get("/products", vendor_token_verify, getVendorProduct);
 
-router.get("/vendor/:vendorId/:businessName", VendorProduct);
+router.get("/:vendorId/:businessName", VendorProduct);
 
 router.get("/get-all-banks", AllBanks);
 

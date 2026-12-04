@@ -12,7 +12,10 @@ const VENDORDETAILS = new Schema(
       required: [true, "Please provide a last name"],
       unique: false,
     },
-
+    businessImage: {
+      type: String,
+      unique: false,
+    },
     businessName: {
       type: String,
       required: [true, "Please provide a business name"],
