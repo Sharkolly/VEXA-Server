@@ -1,7 +1,6 @@
 import Product from "../models/Product";
 
 export const getProductsFromDB = async () => {
-
   const allSubCategories = [
     "phones",
     "laptops",
@@ -212,13 +211,18 @@ export const searchProduct = async (
     //   };
     // }
 
+    const availableStock = ["in_stock", "low_stock"] as const;
+
+    const filter = {
+      name: {
+        $regex: product.trim(),
+        $options: "i",
+      },
+      stock: { $in: availableStock },
+    };
+
     const [products, totalProducts] = await Promise.all([
-      Product.find({
-        name: {
-          $regex: product.trim(),
-          $options: "i",
-        },
-      })
+      Product.find(filter)
         .select(
           "name price description category subCategory brand discount createdAt images slug stock",
         )
@@ -226,12 +230,7 @@ export const searchProduct = async (
         .skip(skip)
         .limit(pageLimit),
 
-      Product.countDocuments({
-        name: {
-          $regex: product.trim(),
-          $options: "i",
-        },
-      }),
+      Product.countDocuments(filter),
     ]);
 
     return {
@@ -327,11 +326,12 @@ export const searchCategory = async (
   const skip = (page - 1) * limit;
   const availableStock = ["in_stock", "low_stock"] as const;
 
-  const filter = 
+  const filter =
     category === "all"
-      ? { 
-        // disabled: false, 
-        stock: { $in: availableStock } }
+      ? {
+          // disabled: false,
+          stock: { $in: availableStock },
+        }
       : {
           subCategory: category,
           // disabled: false,

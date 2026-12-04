@@ -15,10 +15,10 @@ import product_route from "./routes/product.route";
 // import order_route from "./routes/order.route";
 import logger from "./config/logger";
 import connectToMongoDB from "./config/mongodb.config";
-import Payment from "./models/Payment";
-
-import path from "path";
+// import Payment from "./models/Payment";
+// import path from "path";
 import { handlePaystackWebhook } from "./controllers/PaystackWebhook.controller";
+import { Authlimiter } from "./helpers/express-rate-limit";
 // import { initSocket } from "./helpers/socket";
 
 dotenv.config();
@@ -74,8 +74,8 @@ app.use(morgan("dev"));
 // middleware
 app.use(errorHandler);
 
-app.use("/api/payment", payment_route);
-app.use("/api/user", auth_route);
+app.use("/api/payment",  payment_route,);
+app.use("/api/user", Authlimiter, auth_route);
 app.use("/api/vendor", vendor_route);
 app.use("/api/products", product_route);
 

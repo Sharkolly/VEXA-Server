@@ -8,14 +8,14 @@ import { Category } from "../controllers/getCategory";
 import { RelatedCategory } from "../controllers/getRelatedCategory";
 import initializePayment from "../controllers/initializePayment.controller";
 import getDeliveryLocationDistance from "../controllers/locationDistance.controller";
-import express from "express";
 import { AllCategory } from "../controllers/allCategory.controler";
 import { getSuccessfulOrderHistory } from "../controllers/userSuccessfulOrderHistory.controller";
 import { getSuccessfulOrderById } from "../controllers/userOrderByID.controller";
+import {  PaymentProductlimiter, SearchProductlimiter } from "../helpers/express-rate-limit";
 
 const router = Router(); 
 
-router.get("/", getAllProducts);
+router.get("/", SearchProductlimiter, getAllProducts);
 
 router.get("/min", getHomeProduct);
 
@@ -43,6 +43,6 @@ router.get(
 
 router.post("/get-distance", token_verify, getDeliveryLocationDistance);
 
-router.post("/initialize-payment", token_verify, initializePayment);
+router.post("/initialize-payment", PaymentProductlimiter, token_verify, initializePayment);
 
 export default router;

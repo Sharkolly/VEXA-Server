@@ -10,6 +10,7 @@ const errorHandler = (error: Error, req: Request, res: Response, next: NextFunct
     const statusCode = (error as any)?.statusCode || 500;
     res.status(statusCode).json({
       success: false,
+      status: statusCode,
       message: error?.message || "Internal Server Error",
       // data: (error as Error & { data?: unknown }).data ?? null,
     });

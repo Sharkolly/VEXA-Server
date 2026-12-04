@@ -23,17 +23,17 @@ import {
 } from "../controllers/vendorOrder.controller";
 import { updateVendorOrderStatus } from "../controllers/updateVendorOrderStatus.controller"; 
 import { getVendorDashboard } from "../controllers/vendor-dashboard.controller";
-// import { sendMail } from "../controllers/sendMail.controller";
+import { Authlimiter, SearchProductlimiter, VendorBankNamelimiter, VendorPostAndDeleteProductlimiter, VendorProductlimiter } from "../helpers/express-rate-limit";
 
 const router = Router();
 
-router.post("/login", VendorLogin);
-router.post("/signup", VendorSignup);
-router.get("/token-verify", vendor_token_verify, getVendor);
+router.post("/login", Authlimiter, VendorLogin);
+router.post("/signup", Authlimiter, VendorSignup);
+router.get("/token-verify",  vendor_token_verify, getVendor);
 router.get("/", vendor_token_verify, vendor);
 
 // router.post("/product", productMediaFields, AddProduct);
-router.get("/products", vendor_token_verify, getVendorProduct);
+router.get("/products", SearchProductlimiter, vendor_token_verify, getVendorProduct);
 
 router.get("/:vendorId/:businessName", VendorProduct);
 
@@ -43,9 +43,9 @@ router.get("/selected-categories", vendor_token_verify, VendorSelectedCategory);
 
 router.get("/available-subcategories", getAvailableSubCategories);
 
-router.post("/get-user-bank-name", GetUserBankName);
+router.post("/get-user-bank-name",VendorBankNamelimiter, GetUserBankName);
 
-router.get("/dashboard", vendor_token_verify, getVendorDashboard as unknown as RequestHandler);
+router.get("/dashboard", VendorProductlimiter, vendor_token_verify, getVendorDashboard as unknown as RequestHandler);
 
 // router.patch(
 //   "/orders/:orderId/status",
@@ -53,13 +53,13 @@ router.get("/dashboard", vendor_token_verify, getVendorDashboard as unknown as R
 //   updateVendorDashboardOrderStatus as unknown as RequestHandler,
 // );
 
-router.get("/orders", vendor_token_verify, getVendorOrders as unknown as RequestHandler);
+router.get("/orders", VendorProductlimiter, vendor_token_verify, getVendorOrders as unknown as RequestHandler);
 
 router.patch("/orders/:orderId/status", vendor_token_verify, updateVendorOrderStatus as unknown as RequestHandler);
 
-router.post("/product", vendor_token_verify, processMediaUpload, ProductForm);
+router.post("/product", VendorPostAndDeleteProductlimiter, vendor_token_verify, processMediaUpload, ProductForm);
 
-router.delete("/delete/:productId", vendor_token_verify, deleteProduct);
+router.delete("/delete/:productId", VendorPostAndDeleteProductlimiter, vendor_token_verify, deleteProduct);
 
 router.get(
   "/product/:vendorId/:productId",
