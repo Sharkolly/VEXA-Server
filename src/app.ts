@@ -75,7 +75,7 @@ app.use(morgan("dev"));
 app.use(errorHandler);
 
 app.use("/api/payment",  payment_route,);
-app.use("/api/user", Authlimiter, auth_route);
+app.use("/api/user",  auth_route);
 app.use("/api/vendor", vendor_route);
 app.use("/api/products", product_route);
 
