@@ -350,7 +350,6 @@
 //   }
 // }
 
-
 import crypto from "crypto";
 import type { Request, Response, NextFunction } from "express";
 import Order from "../models/Order";
@@ -658,6 +657,12 @@ export async function handlePaystackWebhook(
           console.warn(
             `Customer email missing on order ${order._id}; skipped customer email`,
           );
+           res
+            .status(401)
+            .json({
+              message: `Customer email missing on order ${order._id}; skipped customer email`,
+              success: false,
+            });
         }
 
         const results = await Promise.allSettled(emailTasks);
@@ -667,10 +672,18 @@ export async function handlePaystackWebhook(
               `Failed sending post-payment email #${idx} for order ${order._id}:`,
               result.reason,
             );
+            return res.status(404).json({
+              message: `Failed sending post-payment email #${idx} for order ${order._id}:`,
+              reason: result.reason,
+              success: false,
+            });
           }
         });
 
-        res.status(200).send("Payment confirmed and emails processed");
+        res.status(200).json({
+          message: `Payment confirmed and emails processed`,
+          success: true,
+        });
         return;
       }
 
@@ -682,7 +695,9 @@ export async function handlePaystackWebhook(
           }
           await order.save();
         }
-        res.status(200).send("Payment failed recorded");
+        res
+          .status(200)
+          .json({ message: `Payment failed recorded`, success: true });
         return;
       }
 
@@ -695,7 +710,7 @@ export async function handlePaystackWebhook(
           }
           await order.save();
         }
-        res.status(200).send("Abandoned recorded");
+        res.status(200).json({ message: `Abandoned Recorded`, success: true });
         return;
       }
 
@@ -705,7 +720,7 @@ export async function handlePaystackWebhook(
           order.orderStatus = "cancelled";
         }
         await order.save();
-        res.status(200).send("Refund processed");
+        res.status(200).json({ message: `Refund processed`, success: true });
         return;
       }
 
@@ -715,7 +730,9 @@ export async function handlePaystackWebhook(
         console.warn(
           `Paystack refund event "${event}" for order ${order._id} (ref: ${lookupReference}, refundRef: ${reference ?? "n/a"})`,
         );
-        res.status(200).send(`Refund event ${event} recorded`);
+        res
+          .status(200)
+          .json({ message: `Refund event ${event} recorded`, success: true });
         return;
       }
 

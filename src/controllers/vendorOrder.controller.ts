@@ -192,10 +192,6 @@ export async function getVendorOrders(
       orders,
     });
   } catch (error) {
-    console.error("getVendorOrders error:", error);
-    res.status(500).json({
-      success: false,
-      message: "Failed to fetch vendor orders",
-    });
+  next(error)
   }
 }

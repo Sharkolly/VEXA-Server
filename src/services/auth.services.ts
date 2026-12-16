@@ -111,7 +111,9 @@ export const checkUserExists = async (email: string) => {
   return checkIfUserExist;
 };
 export const checkVendorExists = async (email: string) => {
-  const checkIfVendorExist = await Vendor.findOne({ email: email.toLowerCase() });
+  const checkIfVendorExist = await Vendor.findOne({
+    email: email.toLowerCase(),
+  });
   return checkIfVendorExist;
 };
 
@@ -123,4 +125,3 @@ export const get_vendor_details = async (userId: string) => {
   const user = await Vendor.findById(userId).select("-password");
   return user;
 };
-

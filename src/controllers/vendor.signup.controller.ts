@@ -6,6 +6,7 @@ import Vendor from "../models/Vendor";
 import axios from "axios";
 import sendEmail from "../helpers/resend.helpers";
 import { welcomeEmailForVendorsTemplate } from "../templates/welcomeEmailVendors";
+import { adminNewVendorSignupEmail } from "../templates/AlertEmailAdminVendor";
 
 export const VendorSignup = async (
   req: Request,
@@ -116,7 +117,7 @@ export const VendorSignup = async (
       return res
         .status(401)
         .json({ message: "Phone Number Exists", success: false });
-        
+
     if (VendorAccountNumberExists)
       return res
         .status(401)
@@ -145,7 +146,7 @@ export const VendorSignup = async (
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    await VENDORSIGNUPTODB({
+    const { vendorIdToString } = await VENDORSIGNUPTODB({
       hashedPassword,
       email,
       firstName,
@@ -159,17 +160,43 @@ export const VendorSignup = async (
       businessDescription,
       subaccount_code,
     });
+    const createdDate = String(new Date().toLocaleDateString());
+    const createdTime = String(new Date().toLocaleTimeString());
 
     const getHTML = welcomeEmailForVendorsTemplate({
       firstName,
       websiteUrl: "https://vexa-admin.vercel.app/",
     });
 
-    await sendEmail({
-      to: email,
-      subject: "Welcome to FEXA — Let’s Grow Your Business Together",
-      getHTML,
+    const ownerName = `${lastName} ${firstName}`;
+
+    const getAdminVendorSignupHTML = adminNewVendorSignupEmail({
+      vendorId: vendorIdToString,
+      businessName,
+      ownerName,
+      email,
+      phoneNumber,
+      category: selectedCategoryAndSubCategory[0].category,
+      businessDescription,
+      signupDate: createdDate,
+      signupTime: createdTime,
+      adminDashboardUrl: "https://vexa-admin.vercel.app/",
+      websiteUrl: "https://vexa-admin.vercel.app/",
     });
+
+    await Promise.allSettled([
+      sendEmail({
+        to: email,
+        subject: "Welcome to FEXA — Let’s Grow Your Business Together",
+        getHTML,
+      }),
+      sendEmail({
+        to: "fexastore@gmail.com",
+        subject:
+          "FEXA Admin Alert: New Vendor Registration – Verification Required",
+        getHTML: getAdminVendorSignupHTML,
+      }),
+    ]);
 
     return res.status(200).json({
       success: true,

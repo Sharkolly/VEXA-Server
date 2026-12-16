@@ -1,3 +1,4 @@
+
 export interface WelcomeEmailParams {
   firstName: string;
   websiteUrl: string;
@@ -149,8 +150,16 @@ export function welcomeEmailForVendorsTemplate({
                 <p style="margin: 0 0 18px;">
                   Welcome to <strong style="color: #047857;">FEXA!</strong>
                   We're delighted to have you join our growing community of
-                  vendors. Thank you for choosing FEXA as a platform to showcase
-                  your products, reach customers, and grow your business.
+                  vendors. Thank you for signing up and choosing FEXA as a
+                  platform to showcase your products, reach customers, and grow
+                  your business.
+                </p>
+
+                <p style="margin: 0 0 24px;">
+                  Your vendor account has been created and is currently under
+                  our <strong>verification process</strong>, which typically
+                  takes <strong>12 to 48 hours</strong>. You will be notified
+                  once your account verification is completed.
                 </p>
 
                 <p style="margin: 0 0 24px;">
@@ -189,7 +198,7 @@ export function welcomeEmailForVendorsTemplate({
 
                       <p style="margin: 0 0 14px; font-size: 14px;">
                         <strong style="color: #047857;">
-                          01. Complete Your Profile
+1. Complete Your Profile
                         </strong>
                         <br />
                         Add your business information to establish your
@@ -198,7 +207,7 @@ export function welcomeEmailForVendorsTemplate({
 
                       <p style="margin: 0 0 14px; font-size: 14px;">
                         <strong style="color: #047857;">
-                          02. Upload Your Products
+02. Upload Your Products
                         </strong>
                         <br />
                         Add clear product images, accurate descriptions,
@@ -207,7 +216,7 @@ export function welcomeEmailForVendorsTemplate({
 
                       <p style="margin: 0; font-size: 14px;">
                         <strong style="color: #047857;">
-                          03. Manage Your Store
+03. Manage Your Store
                         </strong>
                         <br />
                         Keep your listings updated and provide excellent

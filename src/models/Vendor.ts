@@ -85,6 +85,16 @@ const VENDORDETAILS = new Schema(
       type: String,
       required: [true, "Please provide a password"],
     },
+    disabled: {
+      type: Boolean,
+      required: false,
+      default: true
+    },
+    verified: {
+      type: Boolean,
+      required: false,
+      default: false,
+    }
   },
   { timestamps: true },
 );

@@ -12,6 +12,7 @@ import auth_route from "./routes/auth.route";
 import vendor_route from "./routes/vendor.route";
 import payment_route from "./routes/payment.route";
 import product_route from "./routes/product.route";
+import admin_route from "./routes/admin.route";
 // import order_route from "./routes/order.route";
 import logger from "./config/logger";
 import connectToMongoDB from "./config/mongodb.config";
@@ -75,6 +76,7 @@ app.use(morgan("dev"));
 app.use(errorHandler);
 
 app.use("/api/payment",  payment_route,);
+app.use("/api/admin",  admin_route,);
 app.use("/api/user",  auth_route);
 app.use("/api/vendor", vendor_route);
 app.use("/api/products", product_route);
