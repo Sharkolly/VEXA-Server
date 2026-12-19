@@ -88,7 +88,7 @@ const VENDORDETAILS = new Schema(
     disabled: {
       type: Boolean,
       required: false,
-      default: true
+      default: false
     },
     verified: {
       type: Boolean,

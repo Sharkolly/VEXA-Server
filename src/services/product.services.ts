@@ -240,7 +240,6 @@ export const searchProduct = async (
       totalProducts,
     };
   } catch (error) {
-    console.error("Error fetching product by vendor:", error);
     throw new Error("Error fetching product by vendor");
   }
 };
@@ -248,8 +247,10 @@ export const searchProduct = async (
 export const relatedCategory = async (category: string) => {
   // const product = await Product.find({ category }).limit(4);
 
+    const availableStock = ["in_stock", "low_stock"] as const;
+
   const product = await Product.aggregate([
-    { $match: { category } },
+    { $match: { category, stock: { $in: availableStock } } },
     { $sample: { size: 4 } },
     {
       $project: {

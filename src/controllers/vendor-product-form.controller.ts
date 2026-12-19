@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import { createProduct } from "../services/vendor.service";
 import slugify from "slugify";
 import Product from "../models/Product";
+import Vendor from "../models/Vendor";
 
 export const ProductForm = async (
   req: Request,
@@ -83,7 +84,38 @@ export const ProductForm = async (
     //     message: "Product with this name already exists. Please use another name",
     //   });
     // }
-    const createdProduct = await createProduct(product);
+
+    const VENDORDETAILS = await Vendor.findById(vendorId);
+
+    if (!VENDORDETAILS) {
+      return res
+        .status(404)
+        .json({ message: "No vendor found, please login", success: false });
+    }
+
+    const vendorIsDisabled = VENDORDETAILS.disabled;
+    const vendorIsVerified = VENDORDETAILS.verified;
+
+    if (vendorIsDisabled) {
+      return res
+        .status(400)
+        .json({
+          message:
+            "Your account has been disabled, please contact the admin for support",
+            success: false
+        });
+    }
+    if (!vendorIsVerified) {
+      return res
+        .status(400)
+        .json({
+          message:
+            "Your account has not been verified, please contact the admin for support",
+            success: false
+        });
+    }
+
+    await createProduct(product);
 
     return res.status(201).json({
       success: true,
