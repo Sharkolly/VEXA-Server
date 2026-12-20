@@ -37,10 +37,13 @@ router.get("/products", SearchProductlimiter, vendor_token_verify, getVendorProd
 
 router.get("/:vendorId/:businessName", VendorProduct);
 
+// get all banks
 router.get("/get-all-banks", AllBanks);
 
+// selected categories
 router.get("/selected-categories", vendor_token_verify, VendorSelectedCategory);
 
+// available sub-categories
 router.get("/available-subcategories", getAvailableSubCategories);
 
 router.post("/get-user-bank-name",VendorBankNamelimiter, GetUserBankName);

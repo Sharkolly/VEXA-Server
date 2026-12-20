@@ -1,5 +1,8 @@
 import { Request, Response, NextFunction } from "express";
 import { relatedCategory } from "../services/product.services";
+import { getRedis } from "../lib/redis";
+
+const CACHE_KEY = "fexa:products:related_products";
 
 export const RelatedCategory = async (
   req: Request,
@@ -9,11 +12,28 @@ export const RelatedCategory = async (
   const { category } = req.params;
 
   try {
-    const searchedProducts = await relatedCategory(category as string);
-    if(!searchedProducts) {
-      return res.status(404).json({message: 'Related Category is empty', success: false, data: []})
+    const client = await getRedis();
+    const cached = await client.get(CACHE_KEY);
+    if (cached) {
+      return res.status(200).json({
+        fromCache: true,
+        status: "success",
+        data: JSON.parse(cached),
+      });
     }
-    return res.status(200).json({ success: true, data: searchedProducts })
+    const relatedProducts = await relatedCategory(category as string);
+    if (!relatedProducts) {
+      return res
+        .status(404)
+        .json({
+          message: "Related Category is empty",
+          success: false,
+          data: [],
+        });
+    }
+
+    await client.set(CACHE_KEY, JSON.stringify(relatedProducts), { EX: 300 });
+    return res.status(200).json({ success: true, data: relatedProducts });
   } catch (err) {
     next(err);
   }

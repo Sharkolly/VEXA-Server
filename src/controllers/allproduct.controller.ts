@@ -38,7 +38,7 @@ export const getAllProducts = async (
     }
     const allProducts = await getAllProductsFromDB();
 
-    res.status(200).json({
+    return res.status(201).json({
       status: "success",
       data: allProducts,
       subCategories,

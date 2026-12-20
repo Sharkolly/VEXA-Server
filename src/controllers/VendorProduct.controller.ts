@@ -20,7 +20,7 @@ export const VendorProduct = async (
       });
     }
 
-    res.status(201).json({ success: true, data: { product, vendor } });
+    return res.status(201).json({ success: true, data: { product, vendor } });
   } catch (error) {
     next(error);
   }

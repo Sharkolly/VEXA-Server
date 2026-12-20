@@ -341,7 +341,7 @@ export async function getVendorDashboard(
       ? rawProducts.map(serializeVendorProduct)
       : [];
 
-    res.status(200).json({
+    res.status(201).json({
       success: true,
       vendorName:
         req.vendor?.businessName || req.vendor?.name || "FEXA Vendor",

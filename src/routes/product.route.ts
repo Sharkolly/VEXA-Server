@@ -1,9 +1,9 @@
 import { Router, RequestHandler } from "express";
 import { token_verify } from "../middlewares/token_verify.middleware";
 import { getAllProducts } from "../controllers/allproduct.controller";
-import { getAllPro } from "../controllers/allProducts.controller";
+import { getShopProducts } from "../controllers/allProducts.controller";
 import { getHomeProduct } from "../controllers/HomeProduct.controller";
-import { getProduct } from "../controllers/product_id.controller";
+import { getSingleProduct } from "../controllers/product_id.controller";
 import { Category } from "../controllers/getCategory";
 import { RelatedCategory } from "../controllers/getRelatedCategory";
 import initializePayment from "../controllers/initializePayment.controller";
@@ -17,16 +17,21 @@ const router = Router();
 
 router.get("/", SearchProductlimiter, getAllProducts);
 
-router.get("/min", getHomeProduct);
+//home products
+router.get("/home-product", getHomeProduct);
 
-router.get("/all", getAllPro);
+//shop products
+router.get("/shop", getShopProducts);
 
 router.get("/category", Category);
 
-router.get("/category/:category", RelatedCategory);
+//related category
+router.get("/related-category/:category", RelatedCategory);
 
-router.get("/:category/:subCategory/:slug/:id", getProduct);
+// single product
+router.get("/:category/:subCategory/:slug/:id", getSingleProduct);
 
+// all category
 router.get("/all-category", AllCategory);
 
 router.get(

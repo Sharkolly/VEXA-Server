@@ -1,5 +1,8 @@
 import { Request, Response, NextFunction } from "express";
 import { fetchSelectedCategories } from "../services/vendor.service";
+import { getRedis } from "../lib/redis";
+
+const CACHE_KEY = "fexa:vendor:selected_categories";
 
 export const VendorSelectedCategory = async (
   req: Request,
@@ -14,9 +17,27 @@ export const VendorSelectedCategory = async (
     throw new Error("Please Login to view your category and sub-catgeories");
 
   try {
+    const client = await getRedis();
+    const cached = await client.get(CACHE_KEY);
+    if (cached) {
+      return res.status(201).json({
+        fromCache: true,
+        success: true,
+        data: JSON.parse(cached),
+      });
+    }
     const selectedCategories = await fetchSelectedCategories(vendorId);
-    res.status(200).json({
-      status: "success",
+    if (!selectedCategories) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Selected categories not found" });
+    }
+
+    await client.set(CACHE_KEY, JSON.stringify(selectedCategories), {
+      EX: 300,
+    });
+    return res.status(201).json({
+      success: true,
       data: selectedCategories,
     });
   } catch (err) {

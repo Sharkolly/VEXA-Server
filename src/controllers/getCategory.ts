@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { getCategory, searchCategory } from "../services/product.services";
+import { getRedis } from "../lib/redis";
 
 export const Category = async (
   req: Request,
@@ -12,19 +13,22 @@ export const Category = async (
 
   // const skip = (page - 1) * limit;
   try {
-    // const subCategories = await getCategory();    
-    const {products, totalPages, totalProducts} = await searchCategory(search as string, page, limit );
-    return res
-      .status(200)
-      .json({
-        status: "success",
-        data: products,
-        currentPage: page,
-        totalPages,
-        totalProducts,
-        hasNextPage: page < totalPages,
-        hasPreviousPage: page > 1,
-      });
+    // const subCategories = await getCategory();
+    const { products, totalPages, totalProducts } = await searchCategory(
+      search as string,
+      page,
+      limit,
+    );
+
+    return res.status(200).json({
+      status: "success",
+      data: products,
+      currentPage: page,
+      totalPages,
+      totalProducts,
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1,
+    });
   } catch (err) {
     next(err);
   }
