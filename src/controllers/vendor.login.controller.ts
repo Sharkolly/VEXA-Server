@@ -40,7 +40,7 @@ export const VendorLogin = async (
     }
 
     const token = jwt.sign({ _id: user._id }, jwtSecret, {
-      expiresIn: "5d",
+      expiresIn: "2d",
     });
 
     return res
