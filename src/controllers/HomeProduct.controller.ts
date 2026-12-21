@@ -24,7 +24,7 @@ export const getHomeProduct = async (
 
     // await client.set(CACHE_KEY, JSON.stringify(homeProduct), { EX: 300 });
 
-    return res.status(201).json({ status: "success", data: homeProduct });
+    return res.status(201).json({ success: true, data: homeProduct });
   } catch (err) {
     next(err);
   }

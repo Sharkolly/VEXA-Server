@@ -23,7 +23,7 @@ export const getShopProducts = async (
 
     // await client.set(CACHE_KEY, JSON.stringify(all_products), { EX: 300 });
 
-    return res.status(201).json({ status: "success", data: all_products });
+    return res.status(201).json({ success: true, data: all_products });
   } catch (error) {
     next(error);
   }

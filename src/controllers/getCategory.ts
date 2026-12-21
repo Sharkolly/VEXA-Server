@@ -7,21 +7,55 @@ export const Category = async (
   res: Response,
   next: NextFunction,
 ) => {
-  const { search } = req.query || "";
+  const { search: category } = req.query || "";
   const page = Math.max(Number(req.query.page) || 1, 1);
   const limit = Math.min(Number(req.query.limit) || 12, 50);
 
-  // const skip = (page - 1) * limit;
+  const CACHE_KEY_PRODUCT_CATEGORY = `fexa:products:category=${category}`;
   try {
-    // const subCategories = await getCategory();
+    const client = await getRedis();
+    const cachedProductAndDetails = await client.get(
+      CACHE_KEY_PRODUCT_CATEGORY,
+    );
+    const parsedCache = cachedProductAndDetails
+      ? (JSON.parse(cachedProductAndDetails) as {
+          totalPages: number;
+          totalProducts: number;
+          products: unknown;
+        })
+      : null;
+
+    if (parsedCache) {
+      return res.status(201).json({
+        fromCached: true,
+        success: true,
+        data: parsedCache.products,
+        currentPage: page,
+        totalPages: parsedCache.totalPages,
+        totalProducts: parsedCache.totalProducts,
+        hasNextPage: page < parsedCache.totalPages,
+        hasPreviousPage: page > 1,
+      });
+    }
+
     const { products, totalPages, totalProducts } = await searchCategory(
-      search as string,
+      category as string,
       page,
       limit,
     );
 
+    const RedisExpirationTime = process.env.REDIS_EXPIRATION_TIME;
+
+    if (!RedisExpirationTime) {
+      throw new Error("Redis Expiration Time is not defined");
+    }
+    const toCache = { totalPages, products, totalProducts };
+    await client.set(CACHE_KEY_PRODUCT_CATEGORY, JSON.stringify(toCache), {
+      EX: +RedisExpirationTime,
+    });
+
     return res.status(200).json({
-      status: "success",
+      success: true,
       data: products,
       currentPage: page,
       totalPages,

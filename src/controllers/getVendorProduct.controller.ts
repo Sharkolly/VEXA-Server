@@ -2,6 +2,12 @@ import { Request, Response, NextFunction } from "express";
 import { fetchProductByVendor } from "../services/vendor.service";
 import { getRedis } from "../lib/redis";
 
+const RedisExpirationTime = process.env.REDIS_EXPIRATION_TIME;
+
+if (!RedisExpirationTime) {
+  throw new Error("Redis Expiration Time is not defined");
+}
+
 export const getVendorProduct = async (
   req: Request,
   res: Response,
@@ -59,7 +65,9 @@ export const getVendorProduct = async (
     }
 
     const toCache = { totalPages, products, totalProducts };
-    await client.set(CACHE_KEY, JSON.stringify(toCache), { EX: 300 });
+    await client.set(CACHE_KEY, JSON.stringify(toCache), {
+      EX: +RedisExpirationTime,
+    });
     return res.status(201).json({
       status: "success",
       data: products,

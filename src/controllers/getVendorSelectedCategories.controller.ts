@@ -4,6 +4,12 @@ import { getRedis } from "../lib/redis";
 
 const CACHE_KEY = "fexa:vendor:selected_categories";
 
+const RedisExpirationTime = process.env.REDIS_EXPIRATION_TIME;
+
+if (!RedisExpirationTime) {
+  throw new Error("Redis Expiration Time is not defined");
+}
+
 export const VendorSelectedCategory = async (
   req: Request,
   res: Response,
@@ -34,7 +40,7 @@ export const VendorSelectedCategory = async (
     }
 
     await client.set(CACHE_KEY, JSON.stringify(selectedCategories), {
-      EX: 300,
+      EX: +RedisExpirationTime,
     });
     return res.status(201).json({
       success: true,

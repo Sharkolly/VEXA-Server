@@ -11,10 +11,14 @@ import getDeliveryLocationDistance from "../controllers/locationDistance.control
 import { AllCategory } from "../controllers/allCategory.controler";
 import { getSuccessfulOrderHistory } from "../controllers/userSuccessfulOrderHistory.controller";
 import { getSuccessfulOrderById } from "../controllers/userOrderByID.controller";
-import {  PaymentProductlimiter, SearchProductlimiter } from "../helpers/express-rate-limit";
+import {
+  PaymentProductlimiter,
+  SearchProductlimiter,
+} from "../helpers/express-rate-limit";
 
-const router = Router(); 
+const router = Router();
 
+//search product in search page
 router.get("/", SearchProductlimiter, getAllProducts);
 
 //home products
@@ -23,6 +27,7 @@ router.get("/home-product", getHomeProduct);
 //shop products
 router.get("/shop", getShopProducts);
 
+// search category in search page
 router.get("/category", Category);
 
 //related category
@@ -36,7 +41,7 @@ router.get("/all-category", AllCategory);
 
 router.get(
   "/order/successful",
-  token_verify, 
+  token_verify,
   getSuccessfulOrderHistory as unknown as RequestHandler,
 );
 
@@ -48,6 +53,11 @@ router.get(
 
 router.post("/get-distance", token_verify, getDeliveryLocationDistance);
 
-router.post("/initialize-payment", PaymentProductlimiter, token_verify, initializePayment);
+router.post(
+  "/initialize-payment",
+  PaymentProductlimiter,
+  token_verify,
+  initializePayment,
+);
 
 export default router;

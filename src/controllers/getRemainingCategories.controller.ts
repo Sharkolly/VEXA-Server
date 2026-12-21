@@ -4,6 +4,12 @@ import { getRedis } from "../lib/redis";
 
 const CACHE_KEY = "fexa:vendor:available_subcategories";
 
+const RedisExpirationTime = process.env.REDIS_EXPIRATION_TIME;
+
+if (!RedisExpirationTime) {
+  throw new Error("Redis Expiration Time is not defined");
+}
+
 export const getAvailableSubCategories = async (
   req: Request,
   res: Response,
@@ -22,7 +28,7 @@ export const getAvailableSubCategories = async (
 
     const availableCategories = await getRemainingSubCategories();
     await client.set(CACHE_KEY, JSON.stringify(availableCategories), {
-      EX: 300,
+      EX: +RedisExpirationTime,
     });
     return res.status(201).json({ data: availableCategories, success: true });
   } catch (error) {

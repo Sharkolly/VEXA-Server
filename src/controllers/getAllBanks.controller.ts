@@ -4,6 +4,12 @@ import { getRedis } from "../lib/redis";
 
 const CACHE_KEY = "fexa:vendor:all_banks";
 
+const RedisExpirationTime = process.env.REDIS_EXPIRATION_TIME;
+
+if (!RedisExpirationTime) {
+  throw new Error("Redis Expiration Time is not defined");
+}
+
 export const AllBanks = async (
   req: Request,
   res: Response,
@@ -15,6 +21,7 @@ export const AllBanks = async (
     if (cached) {
       return res.status(200).json({
         fromCache: true,
+        sucess: true,
         status: "success",
         data: JSON.parse(cached),
       });
@@ -24,8 +31,10 @@ export const AllBanks = async (
       "https://api.paystack.co/bank?country=nigeria",
     );
 
-    await client.set(CACHE_KEY, JSON.stringify(data), { EX: 300 });
-    return res.status(201).json({ status: true, data });
+    await client.set(CACHE_KEY, JSON.stringify(data), {
+      EX: +RedisExpirationTime,
+    }); 
+    return res.status(201).json({ success: true, data });
   } catch (err) {
     next(err);
   }

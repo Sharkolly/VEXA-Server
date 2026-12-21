@@ -247,7 +247,7 @@ export const searchProduct = async (
 export const relatedCategory = async (category: string) => {
   // const product = await Product.find({ category }).limit(4);
 
-    const availableStock = ["in_stock", "low_stock"] as const;
+  const availableStock = ["in_stock", "low_stock"] as const;
 
   const product = await Product.aggregate([
     { $match: { category, stock: { $in: availableStock } } },
@@ -272,11 +272,15 @@ export const relatedCategory = async (category: string) => {
 };
 
 export const GetHomeProduct = async () => {
-  const product = await Product.aggregate([
+  const products = await Product.aggregate([
     {
-      $sample: {
-        size: 4,
+      $match: {
+        disabled: { $ne: true },
+        stock: { $in: ["in_stock", "low_stock"] },
       },
+    },
+    {
+      $sample: { size: 4 },
     },
     {
       $project: {
@@ -294,18 +298,17 @@ export const GetHomeProduct = async () => {
     },
   ]);
 
-  // const categories = await Product.distinct("category");
-
-  // const shuffled = categories.sort(() => Math.random() - 0.5);
-
-  // const randomCategories = shuffled.slice(0, 4);
-
-  // const product = await Product.find({
-  //   category: { $in: randomCategories },
-  // });
-
-  return product;
+  return products;
 };
+// const categories = await Product.distinct("category");
+
+// const shuffled = categories.sort(() => Math.random() - 0.5);
+
+// const randomCategories = shuffled.slice(0, 4);
+
+// const product = await Product.find({
+//   category: { $in: randomCategories },
+// });
 
 // export const totalProduct = async  (skip: number, limit: number)  => {
 
