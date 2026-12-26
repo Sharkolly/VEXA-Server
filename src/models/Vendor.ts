@@ -85,6 +85,18 @@ const VENDORDETAILS = new Schema(
       type: String,
       required: [true, "Please provide a password"],
     },
+    businessAddress: {
+      type: String,
+      required: true
+    },
+    businessCacNumber: {
+      type: String,
+      required: true
+    },
+    registeredBusinessName: {
+      type: String,
+      required: true
+    },
     disabled: {
       type: Boolean,
       required: false,

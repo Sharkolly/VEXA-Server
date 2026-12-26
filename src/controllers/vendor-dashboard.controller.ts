@@ -180,7 +180,7 @@ function sumUnits(orderList: Array<{ items: Array<{ quantity: number }> }>) {
 export async function getVendorDashboard(
   req: AuthenticatedVendorRequest,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ): Promise<void> {
   try {
     const vendorId = resolveVendorId(req);
@@ -201,7 +201,9 @@ export async function getVendorDashboard(
         : DEFAULT_COMMISSION_RATE;
 
     const search =
-      typeof req.query.search === "string" ? req.query.search.trim().toLowerCase() : "";
+      typeof req.query.search === "string"
+        ? req.query.search.trim().toLowerCase()
+        : "";
     const statusFilter =
       typeof req.query.status === "string" ? req.query.status.trim() : "all";
 
@@ -222,7 +224,9 @@ export async function getVendorDashboard(
       .map((order) => serializeVendorOrder(order, vendorId))
       .filter((order) => order.items.length > 0);
 
-    const paidOrders = allVendorOrders.filter((o) => o.paymentStatus === "paid");
+    const paidOrders = allVendorOrders.filter(
+      (o) => o.paymentStatus === "paid",
+    );
     const unpaidOrders = allVendorOrders.filter(
       (o) => o.paymentStatus === "unpaid",
     );
@@ -343,8 +347,7 @@ export async function getVendorDashboard(
 
     res.status(201).json({
       success: true,
-      vendorName:
-        req.vendor?.businessName || req.vendor?.name || "FEXA Vendor",
+      vendorName: req.vendor?.businessName || req.vendor?.name || "FEXA Vendor",
       commissionRate,
       metrics,
       revenueChartData,
@@ -353,7 +356,7 @@ export async function getVendorDashboard(
       products,
     });
   } catch (error) {
- next(error);   
+    next(error);
   }
 }
 

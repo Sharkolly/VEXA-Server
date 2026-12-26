@@ -16,13 +16,18 @@ export const updateStockStatus = async (
     const vendorId = vendor?._id;
 
     if (!vendorId)
-      throw new Error("Please Login to update your product stock status");
+      res
+        .status(404)
+        .json({
+          message: "Please Login to update your product stock status",
+          success: false,
+        });
 
     await updateStock(id, stock);
 
     res
       .status(201)
-      .json({ status: true, message: "Stock Status Updated Successfully" });
+      .json({ success: true, message: "Stock Status Updated Successfully" });
   } catch (err) {
     next(err);
   }

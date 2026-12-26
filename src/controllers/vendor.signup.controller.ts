@@ -25,6 +25,9 @@ export const VendorSignup = async (
     accountName,
     phoneNumber,
     businessDescription,
+    businessAddress,
+    businessCacNumber,
+    registeredBusinessName,
   } = req.body;
 
   if (!password || !email) {
@@ -43,11 +46,14 @@ export const VendorSignup = async (
     !accountNumber ||
     !accountName ||
     !phoneNumber ||
-    !businessDescription
+    !businessDescription ||
+    !businessAddress ||
+    !businessCacNumber ||
+    !registeredBusinessName
   ) {
     return res
       .status(403)
-      .json({ message: "Complete the form", status: false });
+      .json({ message: "Complete the form", success: false });
   }
 
   const regexForValidPassword =
@@ -159,6 +165,9 @@ export const VendorSignup = async (
       accountName,
       businessDescription,
       subaccount_code,
+      businessAddress,
+      businessCacNumber,
+      registeredBusinessName,
     });
     const createdDate = String(new Date().toLocaleDateString());
     const createdTime = String(new Date().toLocaleTimeString());
@@ -176,6 +185,7 @@ export const VendorSignup = async (
       ownerName,
       email,
       phoneNumber,
+
       category: selectedCategoryAndSubCategory[0].category,
       businessDescription,
       signupDate: createdDate,

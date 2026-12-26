@@ -38,6 +38,9 @@ export const VENDORSIGNUPTODB = async ({
   accountName,
   businessDescription,
   subaccount_code,
+  businessAddress,
+  businessCacNumber,
+  registeredBusinessName,
 }: VENDORSIGNUPTODBTYPE): Promise<RETURNTYPE_VENDORSIGNUPTODBTYPE> => {
   const categories = selectedCategoryAndSubCategory.map(
     (cat: { category: string }) => cat.category,
@@ -64,6 +67,9 @@ export const VENDORSIGNUPTODB = async ({
     accountName,
     businessDescription,
     paystackSubaccountCode: subaccount_code,
+    businessAddress,
+    businessCacNumber,
+    registeredBusinessName,
   });
 
   const vendor = await saveToDatabase.save();

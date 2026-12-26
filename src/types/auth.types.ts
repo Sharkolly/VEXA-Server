@@ -9,22 +9,24 @@ export type VENDORSIGNUPTODBTYPE = {
   email: string;
   firstName: string;
   lastName: string;
-  phoneNumber: number ;
+  phoneNumber: number;
   newBusinessName: string;
   selectedCategoryAndSubCategory: {
     category: string;
-    subCategory: string
-  }[]
+    subCategory: string;
+  }[];
   bankName: {
     name: string;
-    code: string
+    code: string;
   };
   accountNumber: number;
   accountName: string;
   businessDescription: string;
-  
-  
-subaccount_code: string
+  businessAddress: string;
+  businessCacNumber: string;
+  registeredBusinessName: string;
+
+  subaccount_code: string;
 };
 
 export type RETURNTYPE_USERSIGNUPTODBTYPE = Promise<{

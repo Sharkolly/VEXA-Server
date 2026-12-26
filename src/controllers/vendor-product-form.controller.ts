@@ -1,8 +1,9 @@
 import { NextFunction, Request, Response } from "express";
 import { createProduct } from "../services/vendor.service";
 import slugify from "slugify";
-import Product from "../models/Product";
 import Vendor from "../models/Vendor";
+import { getRedis } from "../lib/redis";
+import clearCache from "../utils/clearCache";
 
 export const ProductForm = async (
   req: Request,
@@ -13,7 +14,13 @@ export const ProductForm = async (
 
   const vendorId = vendor?._id;
 
-  if (!vendorId) throw new Error("Please Login to publish your product");
+  if (!vendorId) {
+    return res.status(403).json({
+      message: "Please Login to publish your product",
+      success: false,
+    });
+  }
+
   try {
     const {
       name,
@@ -47,7 +54,7 @@ export const ProductForm = async (
       return res.status(403).json({
         message:
           "Please fill in all required fields, including name, price, category, sub-category, description, color, images, stock in red asterisk.",
-        status: false,
+        success: false,
       });
     }
 
@@ -90,32 +97,33 @@ export const ProductForm = async (
     if (!VENDORDETAILS) {
       return res
         .status(404)
-        .json({ message: "No vendor found, please login", success: false });
+        .json({
+          message: "No account found, please login to upload your product",
+          success: false,
+        });
     }
 
     const vendorIsDisabled = VENDORDETAILS.disabled;
     const vendorIsVerified = VENDORDETAILS.verified;
 
     if (vendorIsDisabled) {
-      return res
-        .status(400)
-        .json({
-          message:
-            "Your account has been disabled, please contact the admin for support",
-            success: false
-        });
+      return res.status(400).json({
+        message:
+          "Your account has been disabled, please contact the admin for support",
+        success: false,
+      });
     }
     if (!vendorIsVerified) {
-      return res
-        .status(400)
-        .json({
-          message:
-            "Your account has not been verified, please contact the admin for support",
-            success: false
-        });
+      return res.status(400).json({
+        message:
+          "Your account has not been verified, please contact the admin for support",
+        success: false,
+      });
     }
 
     await createProduct(product);
+
+    await clearCache(["fexa:product*", "fexa:vendor*"]);
 
     return res.status(201).json({
       success: true,
